@@ -71,7 +71,7 @@ npx dsh-memledger init --target codex --scope user
 
 Search `dsh-memledger` in DSH's **Plugin Manager** and install in one click.
 
-In addition to registering agent tools, failure-to-recall hooks, and conditional workspace rules, the DSH plugin provides a read-only visual view (labeled **台账与地图**, automatically mounted via DSH's client extension slot):
+In addition to registering agent tools, failure-to-recall hooks, and conditional workspace rules, the DSH plugin provides a read-only visual view (labeled **台账与地图** / Ledger & Map, automatically mounted via DSH's client extension slot):
 - **📊 Effectiveness**: Tool calls, decision capture, and risk interception metrics;
 - **🗺 Skeleton & Ledger**: Repo map symbols and searchable decision history;
 - **🧪 Contract Scores**: Declarative contract suites, score trends, and coverage status (read-only by design).
@@ -138,8 +138,9 @@ npx dsh-memledger init --target gemini --scope project
 - Combine multiple targets or configure all 7 external platforms at once:
   ```bash
   npx dsh-memledger init --target cursor,opencode,gemini --scope project
-  npx dsh-memledger init --target every --scope project
+  npx dsh-memledger init --target all --scope project
   ```
+- When `init` runs from an ephemeral `npx` cache, it automatically writes a durable `npx -y --package=dsh-memledger` command (or pass `--npx` explicitly) so MCP configs never break on cache cleanup.
 - Inspect workspace and platform readiness:
   ```bash
   npx dsh-memledger doctor
@@ -152,18 +153,18 @@ npx dsh-memledger init --target gemini --scope project
 
 ## 🤖 Tools, Modes & Verdicts
 
-### Core Tools
+### Core & Extended Tools
 
-| Tool | When | Purpose |
-|---|---|---|
-| `ledger_map` | Exploring / after structural edits | Generate or query (`scope`) the AST skeleton map |
-| `ledger_check` | Before editing files | Detect duplicate fixes, shelved approaches, symbol drift, and rollback risk |
-| `ledger_search` | Investigating history or errors | Search rationale by keyword, error `signals`, or anchor |
-| `ledger_add` | After landing, shelving, or reverting | Append a decision record (`file::symbol` anchors only; no line numbers) |
-| `ledger_requirement` | Multi-change or cross-repo requests | Track structured requirements |
-| `ledger_suite` | After edits / before delivery | Manage and run declarative contract assertions |
-| `ledger_verify` | Before delivery | Check anchor survival, requirement links, and contract integrity |
-| `ledger_bootstrap` | Onboarding existing repos | Generate an initial ledger from Git history or Markdown docs |
+| Tool | Modes | When | Purpose |
+|---|---|---|---|
+| `ledger_map` | `core` / `readonly` / `full` | Exploring / after structural edits | Generate or query (`scope`) the AST skeleton map |
+| `ledger_check` | `core` / `readonly` / `full` | Before editing files | Detect duplicate fixes, shelved approaches, symbol drift, and rollback risk |
+| `ledger_search` | `core` / `readonly` / `full` | Investigating history or errors | Search rationale by keyword, error `signals`, or anchor |
+| `ledger_add` | `core` / `full` | After landing, shelving, or reverting | Append a decision record (`file::symbol` anchors only; no line numbers) |
+| `ledger_verify` | `readonly` / `full` | Before delivery | Check anchor survival, requirement links, and contract integrity (also via `npx dsh-memledger verify`) |
+| `ledger_requirement` | `full` (DSH default) | Multi-change or cross-repo requests | Track structured requirements |
+| `ledger_suite` | `full` (DSH default) | After edits / before delivery | Manage and run declarative contract assertions |
+| `ledger_bootstrap` | `full` (DSH default) | Onboarding existing repos | Generate an initial ledger from Git history or Markdown docs |
 
 ### MCP Mode Pruning
 
@@ -191,11 +192,11 @@ Keep initial prompt overhead small by choosing what `memledger-mcp` exposes via 
 
 ## 🛡️ Authority Boundaries & Multi-Repo Config
 
-- **Operator Protection**: Records distinguish `operator`, `agent`, and `tool` authority. MCP agent channels cannot write or supersede `operator` vetoes; record human-level constraints via local CLI:
+- **Operator Protection**: Records distinguish `operator`, `agent`, and `tool` authority. MCP agent channels cannot write or supersede `operator` vetoes; record human-level constraints via local CLI (at least 2 `--keywords` required):
   ```bash
-  npx dsh-memledger add --operator --title "Avoid approach X" --type 决策 --status 搁置 --anchor "src/auth.js::verifyToken" --why "Introduces race condition under load"
+  npx dsh-memledger add --operator --title "Avoid approach X" --type 决策 --status 搁置 --anchor "src/auth.js::verifyToken" --why "Introduces race condition under load" --keywords "concurrency,race-condition"
   ```
-- **Multi-Repo Search**: Add `.memledger.json` at the workspace root to search across sibling repositories:
+- **Multi-Repo Search**: Add `.memledger.json` (also backward-compatible with `.dsh/memledger.json`) at the workspace root to search across sibling repositories:
   ```json
   {
     "ledgers": [
@@ -216,12 +217,12 @@ Keep initial prompt overhead small by choosing what `memledger-mcp` exposes via 
 
 ### CLI Commands
 ```bash
-npx dsh-memledger init    --target <platform> [--scope project|user] [--mode core|readonly|full]
+npx dsh-memledger init    --target <platform|all> [--scope project|user] [--mode core|readonly|full] [--npx]
 npx dsh-memledger doctor  [--root <dir>]
 npx dsh-memledger check   --paths <file1,file2> [--query <text>]
 npx dsh-memledger map     [--scope <dir>]
 npx dsh-memledger search  [--query <text>] [--detail] [--all]
-npx dsh-memledger add     --title <t> --type <tp> --status <st> --anchor <a> --why <w> [--operator]
+npx dsh-memledger add     --title <t> --type <tp> --status <st> --anchor <a> --why <w> --keywords <k1,k2> [--operator]
 npx dsh-memledger verify  [--root <dir>]
 ```
 
@@ -232,9 +233,8 @@ npx dsh-memledger verify  [--root <dir>]
 ## 🛠️ Local Development
 
 ```bash
-git clone https://github.com/Ginorva/memledger.git
-# Or Gitee mirror: git clone https://gitee.com/ginorva/mem-ledger.git
-cd memledger
+git clone https://github.com/Ginorva/memledger.git && cd memledger
+# Or Gitee mirror: git clone https://gitee.com/ginorva/mem-ledger.git && cd mem-ledger
 npm test
 ```
 

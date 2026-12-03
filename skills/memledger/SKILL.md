@@ -16,6 +16,6 @@ Follow the dual-loop workflow (**Repo Map for space, Change Ledger for time**). 
 3. **Record (`ledger_add`)**: After landing a non-trivial fix, architectural decision, or shelving an unworkable approach, call `ledger_add`:
    - Always use symbol-level anchors (`path/to/file.js::symbolName`) — **never line numbers** (`file.js:42` is rejected).
    - Provide `signals` (error codes / signature phrases) on bug fixes so Failure-to-Recall surfaces them automatically on future failures.
-   - Note: MCP agent channels cannot write `authority: "operator"`; human-level vetoes are recorded locally via `npx memledger add --operator`.
+   - Note: MCP agent channels cannot write `authority: "operator"`; human-level vetoes are recorded locally via `npx dsh-memledger add --operator`.
 4. **Search (`ledger_search`)**: Query past rationale, errors (`signals`), or superseded history (`all: true`).
-5. **Verify & Contracts (`ledger_verify` / `ledger_suite`)** *(available in `--mode=full` or via `npx memledger` CLI)*: Validate anchor survival and run declarative contract suites before final delivery.
+5. **Verify & Contracts (`ledger_verify` / `ledger_suite`)** *(available in `--mode=full`; `ledger_verify` also via `npx dsh-memledger verify`)*: Validate anchor survival and run declarative contract suites before final delivery.

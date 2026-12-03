@@ -1,13 +1,14 @@
 {
   "mcpServers": {
     "memledger": {
-      "command": "node",
+      "command": "npx",
       "args": [
-        "bin/memledger-mcp.js",
+        "-y",
+        "--package=dsh-memledger",
+        "memledger-mcp",
         "--platform=codex",
         "--mode=core"
-      ],
-      "cwd": "."
+      ]
     }
   }
 }

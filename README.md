@@ -136,11 +136,12 @@ npx dsh-memledger init --target gemini --scope project
 <details>
 <summary>💡 提示：多平台组合初始化与状态检查</summary>
 
-- 支持逗号组合多个平台，或用 `--target every` 一次初始化全部外部平台：
+- 支持逗号组合多个平台，或用 `--target all` 一次初始化全部 7 个外部平台：
   ```bash
   npx dsh-memledger init --target cursor,opencode,gemini --scope project
-  npx dsh-memledger init --target every --scope project
+  npx dsh-memledger init --target all --scope project
   ```
+- 若通过临时 `npx` 运行 `init`，适配器会自动写入稳定的 `npx -y --package=dsh-memledger` 启动命令（也可显式传 `--npx`），避免指向失效的临时缓存目录。
 - 检查当前项目的各平台配置与台账状态：
   ```bash
   npx dsh-memledger doctor
@@ -153,18 +154,18 @@ npx dsh-memledger init --target gemini --scope project
 
 ## 🤖 工具与运行模式
 
-### 核心工具列表
+### 核心与扩展工具列表
 
-| 工具 | 触发时机 | 作用 |
-|---|---|---|
-| `ledger_map` | 探索项目 / 结构变动后 | 生成或按 `scope` 查询项目 AST 骨架地图 |
-| `ledger_check` | 修改文件之前 | 检查目标路径/符号的历史决策、重复修复、搁置否决与回滚风险 |
-| `ledger_search` | 排查历史原因或报错时 | 按关键词、报错特征或锚点检索台账 |
-| `ledger_add` | 方案落地、搁置或回退后 | 追加决策因果记录（使用 `文件::符号` 锚点，禁用行号） |
-| `ledger_requirement` | 跨多处改动或需明确验收口径时 | 建档与追踪需求文档 |
-| `ledger_suite` | 改完代码 / 交付前 | 登记与运行声明式可执行验收用例 |
-| `ledger_verify` | 交付前整体检查 | 检查已落地锚点是否存活、需求链接与契约是否完整 |
-| `ledger_bootstrap` | 老项目首次接入 | 从 Git 历史或已有文档生成首版台账（默认不覆盖已有台账） |
+| 工具 | 所属模式 | 触发时机 | 作用 |
+|---|---|---|---|
+| `ledger_map` | `core` / `readonly` / `full` | 探索项目 / 结构变动后 | 生成或按 `scope` 查询项目 AST 骨架地图 |
+| `ledger_check` | `core` / `readonly` / `full` | 修改文件之前 | 检查目标路径/符号的历史决策、重复修复、搁置否决与回滚风险 |
+| `ledger_search` | `core` / `readonly` / `full` | 排查历史原因或报错时 | 按关键词、报错特征或锚点检索台账 |
+| `ledger_add` | `core` / `full` | 方案落地、搁置或回退后 | 追加决策因果记录（使用 `文件::符号` 锚点，禁用行号） |
+| `ledger_verify` | `readonly` / `full` | 交付前整体检查 | 检查已落地锚点是否存活、需求链接与契约是否完整（也可通过 `npx dsh-memledger verify` 执行） |
+| `ledger_requirement` | `full`（DSH 全量） | 跨多处改动或需明确验收口径时 | 建档与追踪需求文档 |
+| `ledger_suite` | `full`（DSH 全量） | 改完代码 / 交付前 | 登记与运行声明式可执行验收用例 |
+| `ledger_bootstrap` | `full`（DSH 全量） | 老项目首次接入 | 从 Git 历史或已有文档生成首版台账（默认不覆盖已有台账） |
 
 ### MCP 工具裁剪模式
 
@@ -192,11 +193,11 @@ npx dsh-memledger init --target gemini --scope project
 
 ## 🛡️ 权限边界与多仓共享
 
-- **人工权威保护**：支持区分人工（`operator`）与自动化（`agent` / `tool`）记录。通过 MCP 通道调用 `ledger_add` 无法写入或覆盖 `operator` 级否决记录；需要记录最高权威的人工决策时，通过本地 CLI 执行：
+- **人工权威保护**：支持区分人工（`operator`）与自动化（`agent` / `tool`）记录。通过 MCP 通道调用 `ledger_add` 无法写入或覆盖 `operator` 级否决记录；需要记录最高权威的人工决策时，通过本地 CLI 执行（`--keywords` 至少需提供 2 个检索词）：
   ```bash
-  npx dsh-memledger add --operator --title "禁用方案 X" --type 决策 --status 搁置 --anchor "src/auth.js::verifyToken" --why "存在并发竞态风险"
+  npx dsh-memledger add --operator --title "禁用方案 X" --type 决策 --status 搁置 --anchor "src/auth.js::verifyToken" --why "存在并发竞态风险" --keywords "并发竞态,权限边界"
   ```
-- **跨仓库聚合检索**：在工作区根目录添加 `.memledger.json`，即可在检索时聚合其他关联仓库的台账：
+- **跨仓库聚合检索**：在工作区根目录添加 `.memledger.json`（亦兼容旧版 `.dsh/memledger.json`），即可在检索时聚合其他关联仓库的台账：
   ```json
   {
     "ledgers": [
@@ -221,12 +222,12 @@ npx dsh-memledger init --target gemini --scope project
 
 ### CLI 常用命令
 ```bash
-npx dsh-memledger init    --target <platform> [--scope project|user] [--mode core|readonly|full]
+npx dsh-memledger init    --target <platform|all> [--scope project|user] [--mode core|readonly|full] [--npx]
 npx dsh-memledger doctor  [--root <dir>]
 npx dsh-memledger check   --paths <file1,file2> [--query <text>]
 npx dsh-memledger map     [--scope <dir>]
 npx dsh-memledger search  [--query <text>] [--detail] [--all]
-npx dsh-memledger add     --title <t> --type <tp> --status <st> --anchor <a> --why <w> [--operator]
+npx dsh-memledger add     --title <t> --type <tp> --status <st> --anchor <a> --why <w> --keywords <k1,k2> [--operator]
 npx dsh-memledger verify  [--root <dir>]
 ```
 
@@ -237,9 +238,8 @@ npx dsh-memledger verify  [--root <dir>]
 ## 🛠️ 本地开发与测试
 
 ```bash
-git clone https://github.com/Ginorva/memledger.git
-# 或 Gitee 镜像：git clone https://gitee.com/ginorva/mem-ledger.git
-cd memledger
+git clone https://github.com/Ginorva/memledger.git && cd memledger
+# 或 Gitee 镜像：git clone https://gitee.com/ginorva/mem-ledger.git && cd mem-ledger
 npm test
 ```
 

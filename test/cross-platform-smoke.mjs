@@ -7,9 +7,10 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { handleHookPayload } from '../lib/hook-handler.js'
-import { configureClaude, configureCodex, inspectPlatformStatus } from '../lib/platform-adapters.js'
-import { runCli } from '../lib/cli.js'
+import { configureClaude, configureCodex, inspectPlatformStatus, isNpxCachePath } from '../lib/platform-adapters.js'
+import { parseCliArgs, runCli } from '../lib/cli.js'
 import { withLedgerLock } from '../lib/ledger-manager.js'
+import { isValidProgramName } from '../lib/suite.js'
 import { readEntries } from '../lib/workspace-resolver.js'
 
 const ROOT = join(fileURLToPath(new URL('..', import.meta.url)))
@@ -253,8 +254,12 @@ async function main() {
     const skillText = readFileSync(join(ROOT, 'skills', 'memledger', 'SKILL.md'), 'utf-8')
     check('Claude plugin & marketplace names match and resolve', claudePlugin.name === 'memledger' && claudeMarket.plugins[0].name === claudePlugin.name && claudeMarket.plugins[0].source === './')
     check('Claude plugin declares hooks & CLAUDE_PLUGIN_ROOT mcpServers', claudePlugin.hooks === './hooks/hooks.json' && claudePlugin.mcpServers?.memledger?.args?.[0]?.includes('${CLAUDE_PLUGIN_ROOT}') && Array.isArray(pluginHooks.hooks.PostToolUse))
-    check('Codex plugin & .agents marketplace manifests valid', codexPlugin.name === 'memledger' && codexMarket.plugins[0].name === 'memledger' && codexMcp.mcpServers.memledger.cwd === '.')
-    check('Shared SKILL.md contains frontmatter and workflow', skillText.startsWith('---') && skillText.includes('ledger_check') && skillText.includes('ledger_add'))
+    check('Codex plugin & .agents marketplace manifests valid', codexPlugin.name === 'memledger' && codexMarket.plugins[0].name === 'memledger' && codexMcp.mcpServers.memledger.command === 'npx' && codexMcp.mcpServers.memledger.args.includes('--platform=codex'))
+    check('Shared SKILL.md contains frontmatter and workflow', skillText.startsWith('---') && skillText.includes('ledger_check') && skillText.includes('ledger_add') && !skillText.includes('npx memledger '))
+    const parsedDetail = parseCliArgs(['search', '--detail', '缓存'])
+    check('parseCliArgs boolean flags do not swallow positional query', parsedDetail.flags.detail === true && parsedDetail.positionals[0] === '缓存')
+    check('isNpxCachePath detects _npx cache & rejects normal paths', isNpxCachePath('/home/u/.npm/_npx/123/bin/memledger-mcp.js') && !isNpxCachePath('/usr/local/lib/node_modules/dsh-memledger/bin/memledger-mcp.js'))
+    check('isValidProgramName rejects dot and traversal names', !isValidProgramName('.') && !isValidProgramName('..') && isValidProgramName('mem-ledger'))
 
     console.log('3. CLI commands (init, add --operator, check, doctor):')
     let cliOut = ''
