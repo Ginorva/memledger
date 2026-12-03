@@ -2,8 +2,8 @@
 
 **[中文](README.md)** | **[English](README.en.md)**
 
-> **空间有地图，时间有台账。**  
-> 为 DeepSeek Harness (DSH) 量身打造的工程管控与智能记忆插件：改动前查重与倒车预警，改动后沉淀「为什么」，彻底根治 AI 编程中**做歪、全盘乱扫、做重复、以及把已修好的功能无情改回**的核心痛点。
+> **可验证归属 · 空间有地图，时间有台账。**  
+> 为 DeepSeek Harness (DSH) 量身打造的工程管控与可验证决策记忆插件（v0.2.0）：改前符号级查重、证据门与倒车预警，工具失败时自动触发历史召回（Failure-to-Recall），改后沉淀「为什么」、权威边界与可执行契约，彻底根治 AI 编程中**做歪、全盘乱扫、重踩历史坑、以及静默改没已修功能**的核心痛点。
 
 ---
 
@@ -91,12 +91,20 @@ docs/需求/RQ-20261113-01.md      ← 一条完整诉求（可编辑的状态�
 
 | 判定标识 | 严重度 | 实际含义 | AI 与人类该采取的动作 |
 |---|---|---|---|
-| `rollback-risk` | 🔴 极高风险 | 历史上的关键修复代码已经在当前文件中丢失！ | ⚠️ 立即停手，极大概率正在重踩同一个历史大坑 |
+| `rollback-risk` | 🔴 极高风险 | 历史上的关键修复代码文件已经丢失！ | ⚠️ 立即停手，极大概率正在重踩同一个历史大坑 |
+| `anchor-rotated` | 🟠 高风险 | 文件还在但目标符号已删除或改名（含近似符号提示） | ⚠️ 核对代码是否已被重构/改没，避免误判为 `already-done` |
 | `repeated-repair` | 🟡 警告 | 同一个函数或符号已经历经多次重复修复 | ⚠️ 停手先读历次「为什么」，切勿做盲目打补丁 |
 | `shelved` | ⚠️ 警示 | 该方案曾经尝试过，但因故被决策**搁置/否决** | ⚠️ 先核对台账中的「重启条件」是否满足，严禁重走老路 |
-| `already-done` | 🟢 安全 | 该功能已落地且物理锚点存活 | 该逻辑已有成熟实现，无需重复造轮子 |
+| `already-done` | 🟢 安全 | 该功能已落地且物理符号锚点存活 | 该逻辑已有成熟实现，无需重复造轮子 |
 | `unrecorded` | ⚪ 全新 | 无任何历史记录 | 确认属于新场景，放行改动，做完调用 `ledger_add` |
 | `foreign-anchor` | ⚪ 跨仓 | 锚点指向外部关联仓库 | 需前往目标仓库核对 |
+
+### v0.2.0 新增核心机制
+
+- **可验证归属与权威边界（Authority & Evidence Gate）**：区分 `operator` / `agent` / `tool` 权威等级；agent 通道不可冒充 `operator` 或自动退役高权威记录；`ledger_check` 返回 `evidenceGate`（`sufficient` / `missing` / `binding` / `policyBoundary`），人工否决记录（`搁置`/`已回退`/`operator`）作为 `binding` 行永不省略，矛盾 `决策` 自动保留双方并标 `conflict: true`。
+- **失败即召回（Failure-to-Recall）**：订阅 DSH `tools/post-execute` 瀑布流，当工具失败且匹配台账 `signals` 时，同一步追加 3 行历史避坑提示（命中与推送分计数，20 条签名去重，`exitCode === 0` 绝不误判）。
+- **注入与工具面字节账本**：全局规则拆分 `search` / `pointers` 双变体（`pointers` 缩短 ≥15% 不再重复诱导查重），非 MemLedger 工作区零字节注入，禁止行号锚点，8 个工具严格守住 JSON Schema 与 prompt 预算上限。
+- **召回导出、归档切分与契约审计**：自动导出 `docs/记忆导出.md` 与只读路由 `GET /api/memledger/recall-export`（对齐 `dsh-recall-rebuild`）；支持 `archiveOldEntries` 月度归档；内置 `test/audit-suite.mjs` 对验收用例做阴性对照与 grader 依赖审计。
 
 ---
 

@@ -29,10 +29,10 @@ function check(label, condition, detail) {
   }
 }
 
-function touch(relative) {
+function touch(relative, body = '# placeholder\n') {
   const target = join(LAB, relative)
   mkdirSync(dirname(target), { recursive: true })
-  writeFileSync(target, '# placeholder\n', 'utf-8')
+  writeFileSync(target, body, 'utf-8')
 }
 
 function entry(id, title, status, anchor, why, tradeoff) {
@@ -78,10 +78,10 @@ async function main() {
   mkdirSync(join(LAB, 'docs'), { recursive: true })
   writeFileSync(join(LAB, 'docs', '变更台账.md'), buildLedger(), 'utf-8')
 
-  touch('core/gate.py') // exists -> already-done
+  touch('core/gate.py', 'def allow():\n    return True\n') // exists + symbol -> already-done
   // core/feed.py deliberately NOT created -> rollback-risk
-  touch('core/backfill.py') // exists, two landed entries -> repeated-repair
-  touch('other/module.py')
+  touch('core/backfill.py', 'def run():\n    return True\n') // exists + symbol, two landed entries -> repeated-repair
+  touch('other/module.py', 'def thing():\n    return True\n')
 
   const module = await import(pathToFileURL(join(ROOT, 'lib', 'index.js')).href)
   const registered = new Map()
@@ -120,7 +120,7 @@ async function main() {
   check('folds the replaced round into a count', Array.isArray(repeated.verdicts[0]?.superseded) && repeated.verdicts[0].superseded.includes('CL-20261003-01'), JSON.stringify(repeated.verdicts[0]?.superseded))
 
   console.log('two different symbols in one file is NOT a repeat:')
-  touch('core/quiet.py')
+  touch('core/quiet.py', 'def alpha():\n    return 1\n\ndef beta():\n    return 2\n')
   const twoSymbols = await spec.execute({ root: LAB, paths: ['core/quiet.py'] })
   check('verdict is already-done, not repeated-repair', twoSymbols.verdicts[0]?.verdict === 'already-done', twoSymbols.verdicts[0]?.verdict)
   check('both entries are still listed', twoSymbols.verdicts[0]?.entries.length === 2, String(twoSymbols.verdicts[0]?.entries.length))

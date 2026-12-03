@@ -2,8 +2,8 @@
 
 **[中文](README.md)** | **[English](README.en.md)**
 
-> **A spatial map for code, a temporal ledger for decisions.**  
-> An engineering-governance and intelligent-memory plugin for [DeepSeek Harness (DSH)](https://github.com/deepseek-ai): pre-change dedup and rollback warnings, post-change decision logging, eliminating the costliest pain points of AI programming — **drifting off-target, blind full-project scans, duplicate work, and silently reverting already-fixed code**.
+> **Verifiable attribution — a spatial map for code, a temporal ledger for decisions.**  
+> An engineering-governance and verifiable-memory plugin (v0.2.0) for [DeepSeek Harness (DSH)](https://github.com/deepseek-ai): symbol-level pre-change dedup, evidence gates, and rollback/drift warnings; automatic failure-to-recall on `tools/post-execute`; and executable contract suites that prevent agents from **drifting off-target, redoing solved work, or silently reverting fixed logic**.
 
 ---
 
@@ -57,11 +57,19 @@ Click **[Ledger & Map]** to open a three-tab cockpit:
 
 | Verdict | Severity | Meaning | Recommended Action |
 |---|---|---|---|
-| `rollback-risk` | 🔴 Critical | Historical fix code has been lost in the current file | ⚠️ Stop immediately — high risk of stepping into the same historical pit |
+| `rollback-risk` | 🔴 Critical | Historical fix file has been lost | ⚠️ Stop immediately — high risk of stepping into the same historical pit |
+| `anchor-rotated` | 🟠 High | File exists, but target symbol was deleted or renamed | ⚠️ Inspect symbol drift before treating as `already-done` |
 | `repeated-repair` | 🟡 Warning | Same function/symbol has been repaired multiple times | ⚠️ Read prior rationale before patching |
 | `shelved` | ⚠️ Caution | This approach was tried before and **shelved/rejected** | ⚠️ Check restart conditions before proceeding |
-| `already-done` | 🟢 Safe | Feature is landed and anchor is alive | No need to reinvent the wheel |
+| `already-done` | 🟢 Safe | Feature is landed and symbol anchor is alive | No need to reinvent the wheel |
 | `unrecorded` | ⚪ New | No historical records | Confirm it's a new scenario, proceed, then `ledger_add` |
+
+### What's New in v0.2.0
+
+- **Authority Levels & Evidence Gate**: Distinguishes `operator` / `agent` / `tool` authority (`agent` cannot forge or retire `operator` records); `ledger_check` emits `evidenceGate` (`sufficient`, `missing`, `binding`, `policyBoundary`), keeps conflicting `决策` entries side-by-side (`conflict: true`), and surfaces freshness tiers (`fresh` / `aging` / `lead`).
+- **Failure-to-Recall (`tools/post-execute`)**: Subscribes to DSH `tools/post-execute` and injects matching `signals` ledger entries on real tool failures (`exitCode === 0` is never misclassified).
+- **Injection & Schema Byte Budget**: Conditional workspace injection (0 bytes for non-ledger repos), `search` vs `pointers` variants (≥15% shorter), anti-starvation selection, invisible-Unicode guards, and hard budget assertions.
+- **Recall Export, Archiving & Suite Audit**: Generates `docs/记忆导出.md` + `GET /api/memledger/recall-export`, supports monthly `archiveOldEntries`, and includes `test/audit-suite.mjs` for negative-control verification of contract suites.
 
 ---
 
