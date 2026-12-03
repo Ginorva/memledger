@@ -1,0 +1,20 @@
+{
+  "name": "memledger-marketplace",
+  "interface": {
+    "displayName": "MemLedger Marketplace"
+  },
+  "plugins": [
+    {
+      "name": "memledger",
+      "source": {
+        "source": "local",
+        "path": "./"
+      },
+      "policy": {
+        "installation": "AVAILABLE",
+        "authentication": "ON_INSTALL"
+      },
+      "category": "Developer Tools"
+    }
+  ]
+}

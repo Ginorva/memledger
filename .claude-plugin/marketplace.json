@@ -1,0 +1,24 @@
+{
+  "name": "memledger-marketplace",
+  "description": "Official MemLedger plugin marketplace for Claude Code (spatial repo map + temporal change ledger + failure-to-recall).",
+  "owner": {
+    "name": "Ginorva",
+    "url": "https://github.com/Ginorva"
+  },
+  "plugins": [
+    {
+      "name": "memledger",
+      "displayName": "MemLedger",
+      "source": "./",
+      "description": "Spatial repo map, pre-change decision check, negative memory, and Failure-to-Recall hook.",
+      "category": "development",
+      "keywords": [
+        "memory",
+        "ledger",
+        "repo-map",
+        "regression",
+        "mcp"
+      ]
+    }
+  ]
+}

@@ -1,11 +1,22 @@
 {
   "name": "dsh-memledger",
-  "version": "0.2.0",
-  "description": "Verifiable attribution, spatial repo map, and temporal change ledger for DeepSeek Harness — symbol-level anchor freshness, evidence gate, failure-to-recall, and executable contract suites.",
+  "version": "0.3.0",
+  "description": "Verifiable attribution, spatial repo map, and temporal change ledger for Claude Code, Codex, DSH, Cursor, OpenCode, and Gemini CLI — symbol-level anchor freshness, evidence gate, failure-to-recall, and executable contract suites.",
   "type": "module",
   "main": "lib/index.js",
+  "bin": {
+    "memledger": "./bin/memledger.js",
+    "memledger-mcp": "./bin/memledger-mcp.js",
+    "memledger-hook": "./bin/memledger-hook.js"
+  },
   "files": [
+    "bin",
     "lib",
+    "skills",
+    "hooks",
+    ".claude-plugin",
+    ".codex-plugin",
+    ".agents",
     "scripts/probe-distribution.mjs",
     "cordis.patch.yml",
     "README.md",
@@ -39,14 +50,23 @@
     "symbol-anchor",
     "repo-map",
     "evidence-gate",
-    "agent-memory"
+    "agent-memory",
+    "mcp",
+    "claude-code",
+    "codex",
+    "cursor",
+    "windsurf",
+    "cline",
+    "opencode",
+    "gemini-cli",
+    "cross-platform"
   ],
   "engines": {
     "node": ">=20",
     "dsh": "^0.2.2-rc.5 || ^0.2.3-alpha.2"
   },
   "scripts": {
-    "test": "node test/tools-smoke.mjs && node test/multi-ledger-smoke.mjs && node test/check-smoke.mjs && node test/requirement-smoke.mjs && node test/budget-smoke.mjs && node test/supersede-smoke.mjs && node test/schema-smoke.mjs && node test/fact-claims-smoke.mjs && node test/rules-smoke.mjs && node test/suite-smoke.mjs && node test/inject-rules-smoke.mjs && node test/client-view-smoke.mjs && node test/dashboard-empty-smoke.mjs && node test/rsi-smoke.mjs && node test/engines-range-smoke.mjs && node test/ml-persist-smoke.mjs && node test/anchor-freshness-smoke.mjs && node test/authority-smoke.mjs && node test/evidence-gate-smoke.mjs && node test/failure-echo-smoke.mjs && node test/archive-smoke.mjs && node test/recall-export-smoke.mjs && node test/measure-tool-budget.mjs && node test/audit-suite.mjs"
+    "test": "node test/tools-smoke.mjs && node test/multi-ledger-smoke.mjs && node test/check-smoke.mjs && node test/requirement-smoke.mjs && node test/budget-smoke.mjs && node test/supersede-smoke.mjs && node test/schema-smoke.mjs && node test/fact-claims-smoke.mjs && node test/rules-smoke.mjs && node test/suite-smoke.mjs && node test/inject-rules-smoke.mjs && node test/client-view-smoke.mjs && node test/dashboard-empty-smoke.mjs && node test/rsi-smoke.mjs && node test/engines-range-smoke.mjs && node test/ml-persist-smoke.mjs && node test/anchor-freshness-smoke.mjs && node test/authority-smoke.mjs && node test/evidence-gate-smoke.mjs && node test/failure-echo-smoke.mjs && node test/archive-smoke.mjs && node test/recall-export-smoke.mjs && node test/measure-tool-budget.mjs && node test/mcp-server-smoke.mjs && node test/cross-platform-smoke.mjs && node test/audit-suite.mjs"
   },
   "license": "MIT",
   "exports": {
@@ -54,6 +74,10 @@
       "default": "./lib/index.js"
     },
     "./client": "./lib/client.js",
+    "./mcp": "./lib/mcp-server.js",
+    "./hook": "./lib/hook-handler.js",
+    "./cli": "./lib/cli.js",
+    "./platform-adapters": "./lib/platform-adapters.js",
     "./cordis.patch.yml": "./cordis.patch.yml",
     "./locale/*.json": "./locale/*.json",
     "./icon": "./icon.svg",

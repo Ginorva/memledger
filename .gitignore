@@ -1,6 +1,10 @@
 node_modules/
 # runtime stats written by the plugin (per-workspace usage counters)
 .memledger-stats.json
+docs/.memledger-stats.json
+docs/.memledger-ml.json
+docs/.memledger-hook-cache.json
+docs/.memledger.lock/
 # workspace-specific generated files (contain real project decisions & structure)
 docs/变更台账.md
 docs/项目结构.md

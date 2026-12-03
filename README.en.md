@@ -1,140 +1,253 @@
 # MemLedger (`dsh-memledger`)
 
-**[中文](README.md)** | **[English](README.en.md)**
+**[中文](README.md)** | **[English](README.en.md)** | **[GitHub](https://github.com/Ginorva/memledger)** | **[Gitee Mirror](https://gitee.com/ginorva/mem-ledger)** | **[npm](https://www.npmjs.com/package/dsh-memledger)**
 
-> **Verifiable attribution — a spatial map for code, a temporal ledger for decisions.**  
-> An engineering-governance and verifiable-memory plugin (v0.2.0) for [DeepSeek Harness (DSH)](https://github.com/deepseek-ai): symbol-level pre-change dedup, evidence gates, and rollback/drift warnings; automatic failure-to-recall on `tools/post-execute`; and executable contract suites that prevent agents from **drifting off-target, redoing solved work, or silently reverting fixed logic**.
-
----
-
-## 🎯 Why MemLedger?
-
-In long-running projects, the most expensive cost of AI coding is not "can't write code" but:
-
-1. **Spatial disorientation**: The agent aimlessly scans the entire project (`glob`/`grep` storms), attention diluted by irrelevant code, finding the wrong entry point, building the wrong thing;
-2. **Temporal amnesia**: AI lacks cross-session negative memory. A solution proven to cause deadlocks and abandoned three months ago? A fresh session cheerfully rewrites it, reverting stable fixes back into the same old pit.
-
-MemLedger follows the **"spatial map + temporal ledger"** dual-loop principle:
-
-* **Spatial Map (Repo Map)**: Distills an entire project's code into a high-density skeleton of under 2000 tokens — the agent grasps the full architecture without reading source files;
-* **Temporal Ledger (Change Ledger)**: Indexed by physical code anchors (`file::symbol`), mandatorily records *why* a change was made and *why* a proposal was rejected, with real-time rollback and duplicate-fix interception.
+> **A spatial map for code, a temporal ledger for decisions.**  
+> Zero-dependency engineering memory & regression guard for AI coding (Node.js `>= 20`). All state is stored as plain Markdown / JSON inside your repository's `docs/` folder and shared seamlessly across **Claude Code, Codex, DSH, Cursor, Windsurf, Cline, OpenCode, and Gemini CLI**.
 
 ---
 
-## 🖼️ GUI: Session-Level Dashboard
+## 🎯 What It Solves
 
-The plugin registers a native view in the DSH client (Desktop & Web) session tab bar, alongside **Chat**, **Trace**, and **Versions**:
+Long-running AI coding workflows suffer from two recurring losses: **blind full-repo scanning on every fresh session** and **forgetting past rejections or silently reverting prior fixes**. MemLedger addresses both:
 
+- **Spatial Repo Map**: Extracts AST export signatures into a compact skeleton map so agents locate module boundaries without scanning giant files.
+- **Symbol-Level Change Ledger**: Indexes decisions by `file::symbol` anchors, checking for duplicate repairs, shelved approaches, and rollback risks before edits happen.
+- **Failure-to-Recall & Contract Checks**: Surfaces matching historical pitfalls when a tool fails and verifies landed logic with declarative executable checks.
+
+---
+
+## 🚀 Install by Platform
+
+> Requirement: **Node.js >= 20**. Pick the setup matching your tool — all platforms read and write the same repository-local ledger.
+
+### 1. Claude Code
+
+**Option A: Plugin Marketplace (Recommended — installs MCP + Failure-to-Recall Hook + Skill)**
+```bash
+# GitHub
+claude plugin marketplace add Ginorva/memledger
+claude plugin install memledger@memledger-marketplace
+
+# Gitee mirror
+claude plugin marketplace add https://gitee.com/ginorva/mem-ledger.git
+claude plugin install memledger@memledger-marketplace
 ```
-┌──────┬──────┬──────┬──────────────────────────┐
-│ Chat │ Trace│ Ver. │ Ledger & Map (MemLedger)  │
-└──────┴──────┴──────┴──────────────────────────┘
+
+**Option B: CLI Setup**
+```bash
+# Project scope (.mcp.json, .claude/settings.json, CLAUDE.md)
+npx dsh-memledger init --target claude --scope project
+
+# Or user scope (resolves active repo automatically)
+npx dsh-memledger init --target claude --scope user
 ```
 
-Click **[Ledger & Map]** to open a three-tab cockpit:
+---
 
-* **📊 Effectiveness**: Real-time dashboard of tool calls, decision density, risk interceptions;
-* **🗺 Skeleton & Ledger**: Left pane shows file topology (files / line counts / export signatures), right pane shows decision cards (search, filter unsettled);
-* **🧪 Contract Scores**: Program cards — latest score, trend, case pass rate, landed-but-uncovered debt;
-* **High resilience**: Optional routes + frontend sandbox isolation, graceful fallback on network errors — **zero risk of blank screens**.
+### 2. OpenAI Codex
+
+**Option A: Plugin Marketplace**
+```bash
+# GitHub
+codex plugin marketplace add https://github.com/Ginorva/memledger.git
+
+# Gitee mirror
+codex plugin marketplace add https://gitee.com/ginorva/mem-ledger.git
+```
+
+**Option B: CLI Setup (`.codex/config.toml` + `AGENTS.md`)**
+```bash
+# Project scope
+npx dsh-memledger init --target codex --scope project
+
+# Or user scope (~/.codex/config.toml + ~/.codex/AGENTS.md)
+npx dsh-memledger init --target codex --scope user
+```
 
 ---
 
-## 🤖 Eight Core Agent Tools
+### 3. DeepSeek Harness (DSH)
 
-| Tool | When | What it does |
+Search `dsh-memledger` in DSH's **Plugin Manager** and install in one click.
+
+In addition to registering agent tools, failure-to-recall hooks, and conditional workspace rules, the DSH plugin provides a read-only visual view (labeled **台账与地图**, automatically mounted via DSH's client extension slot):
+- **📊 Effectiveness**: Tool calls, decision capture, and risk interception metrics;
+- **🗺 Skeleton & Ledger**: Repo map symbols and searchable decision history;
+- **🧪 Contract Scores**: Declarative contract suites, score trends, and coverage status (read-only by design).
+
+---
+
+### 4. Cursor
+
+Writes `.cursor/mcp.json` and `.cursor/rules/memledger.mdc`:
+```bash
+npx dsh-memledger init --target cursor --scope project
+```
+Or configure `.cursor/mcp.json` manually:
+```json
+{
+  "mcpServers": {
+    "memledger": {
+      "command": "npx",
+      "args": ["-y", "--package=dsh-memledger", "memledger-mcp", "--platform=cursor", "--mode=core"]
+    }
+  }
+}
+```
+
+---
+
+### 5. Windsurf
+
+Configures Windsurf MCP (`~/.codeium/windsurf/mcp_config.json`) and `.windsurf/rules/memledger.md`:
+```bash
+npx dsh-memledger init --target windsurf --scope user
+```
+
+---
+
+### 6. Cline
+
+Configures `.cline/mcp_settings.json` and `.clinerules/memledger.md`:
+```bash
+npx dsh-memledger init --target cline --scope project
+```
+
+---
+
+### 7. OpenCode
+
+Registers a local MCP entry in `opencode.json` and updates `AGENTS.md`:
+```bash
+npx dsh-memledger init --target opencode --scope project
+```
+
+---
+
+### 8. Gemini CLI
+
+Configures `.gemini/settings.json` and `GEMINI.md`:
+```bash
+npx dsh-memledger init --target gemini --scope project
+```
+
+<details>
+<summary>💡 Tip: Multi-platform setup & status check</summary>
+
+- Combine multiple targets or configure all 7 external platforms at once:
+  ```bash
+  npx dsh-memledger init --target cursor,opencode,gemini --scope project
+  npx dsh-memledger init --target every --scope project
+  ```
+- Inspect workspace and platform readiness:
+  ```bash
+  npx dsh-memledger doctor
+  ```
+- Installing globally (`npm i -g dsh-memledger`) exposes `memledger`, `memledger-mcp`, and `memledger-hook` directly.
+
+</details>
+
+---
+
+## 🤖 Tools, Modes & Verdicts
+
+### Core Tools
+
+| Tool | When | Purpose |
 |---|---|---|
-| **`ledger_map`** | Before exploring / editing code | Get or refresh the codebase skeleton map — export symbols & API signatures without blind scanning |
-| **`ledger_check`** | Right before modifying code | Has this file/symbol been changed before? Why? Is the fix still alive? Shows contract score when covered |
-| **`ledger_requirement`** | When a request is made | Normalize user requests into `docs/requirements/RQ-YYYYMMDD-NN.md` with verbatim quotes, scope, acceptance criteria |
-| **`ledger_add`** | After landing a feature / abandoning a plan | Persist decision rationale (13 fields), especially record abandoned approaches as negative memory |
-| **`ledger_suite`** | After code changes / before closing | Contract suite: register executable test cases, score, run by anchor; score history, assertion drift detection |
-| **`ledger_search`** | When questions arise | Search by keyword, error signature, or code anchor — unsettled/rejected entries surface first |
-| **`ledger_verify`** | Before delivery | Check whether landed anchors still exist; report orphaned requirements, suite drift, dead case anchors, zero-case debt |
-| **`ledger_bootstrap`** | First-time project onboarding | Auto-generate an initial ledger from Git commit history or existing docs |
+| `ledger_map` | Exploring / after structural edits | Generate or query (`scope`) the AST skeleton map |
+| `ledger_check` | Before editing files | Detect duplicate fixes, shelved approaches, symbol drift, and rollback risk |
+| `ledger_search` | Investigating history or errors | Search rationale by keyword, error `signals`, or anchor |
+| `ledger_add` | After landing, shelving, or reverting | Append a decision record (`file::symbol` anchors only; no line numbers) |
+| `ledger_requirement` | Multi-change or cross-repo requests | Track structured requirements |
+| `ledger_suite` | After edits / before delivery | Manage and run declarative contract assertions |
+| `ledger_verify` | Before delivery | Check anchor survival, requirement links, and contract integrity |
+| `ledger_bootstrap` | Onboarding existing repos | Generate an initial ledger from Git history or Markdown docs |
 
-### Smart Verdict Matrix (`ledger_check`)
+### MCP Mode Pruning
 
-| Verdict | Severity | Meaning | Recommended Action |
-|---|---|---|---|
-| `rollback-risk` | 🔴 Critical | Historical fix file has been lost | ⚠️ Stop immediately — high risk of stepping into the same historical pit |
-| `anchor-rotated` | 🟠 High | File exists, but target symbol was deleted or renamed | ⚠️ Inspect symbol drift before treating as `already-done` |
-| `repeated-repair` | 🟡 Warning | Same function/symbol has been repaired multiple times | ⚠️ Read prior rationale before patching |
-| `shelved` | ⚠️ Caution | This approach was tried before and **shelved/rejected** | ⚠️ Check restart conditions before proceeding |
-| `already-done` | 🟢 Safe | Feature is landed and symbol anchor is alive | No need to reinvent the wheel |
-| `unrecorded` | ⚪ New | No historical records | Confirm it's a new scenario, proceed, then `ledger_add` |
+Keep initial prompt overhead small by choosing what `memledger-mcp` exposes via `--mode`:
 
-### What's New in v0.2.0
-
-- **Authority Levels & Evidence Gate**: Distinguishes `operator` / `agent` / `tool` authority (`agent` cannot forge or retire `operator` records); `ledger_check` emits `evidenceGate` (`sufficient`, `missing`, `binding`, `policyBoundary`), keeps conflicting `决策` entries side-by-side (`conflict: true`), and surfaces freshness tiers (`fresh` / `aging` / `lead`).
-- **Failure-to-Recall (`tools/post-execute`)**: Subscribes to DSH `tools/post-execute` and injects matching `signals` ledger entries on real tool failures (`exitCode === 0` is never misclassified).
-- **Injection & Schema Byte Budget**: Conditional workspace injection (0 bytes for non-ledger repos), `search` vs `pointers` variants (≥15% shorter), anti-starvation selection, invisible-Unicode guards, and hard budget assertions.
-- **Recall Export, Archiving & Suite Audit**: Generates `docs/记忆导出.md` + `GET /api/memledger/recall-export`, supports monthly `archiveOldEntries`, and includes `test/audit-suite.mjs` for negative-control verification of contract suites.
-
----
-
-## 📐 13-Field Ledger Entry Schema
-
-`docs/changelog.md` uses a strict append-only Markdown structure:
-
-| Field | Description | Example |
+| Mode | Tools Exposed | Best For |
 |---|---|---|
-| **Date** | When the change happened | `2026-10-28` |
-| **Type** | fix / feature / refactor / spec / deploy / decision / telemetry / drill / docs | `refactor` |
-| **Status** | landed / in-progress / pending-verify / shelved / todo / reverted / abandoned | `landed` |
-| **Repo** | Repository name | `dsh-memledger` |
-| **Requirement** | Optional. Requirement ID → `docs/requirements/RQ-….md` | `RQ-20261113-01` |
-| **Background** | What is the current situation, why did this problem arise | `Old dashboard hard-depends on webServer, causing headless builds to crash` |
-| **Change** | What technical change was actually made | `Removed hard dependency, switched to optional route injection + client-side sandbox` |
-| **Why** | Core decision rationale (**required for non-landed statuses**) | `Tool purity first; UI is a non-blocking optional presentation` |
-| **Tradeoff** | Cost paid, or **restart conditions** for shelved entries | `Cost: maintaining dual-layer fault tolerance; gained: zero blank-screen surface` |
-| **Anchor** | Physical code location (`file::symbol`) | `lib/index.js::apply` |
-| **Commit** | Git commit hash | `4541e1e` |
-| **Verify** | Verification command or test case | `Contract C-001/C-003 · 7/7 passed · 100 score` |
-| **Keywords** | Search tags | `dashboard, fault-tolerance, graceful-degradation` |
+| `--mode=core` *(default)* | `ledger_map`, `ledger_check`, `ledger_search`, `ledger_add` | Daily coding & decision capture |
+| `--mode=readonly` | `ledger_map`, `ledger_check`, `ledger_search`, `ledger_verify` | Read-only code reviews & audits |
+| `--mode=full` | All 8 tools | Full requirement & contract lifecycle |
+
+### `ledger_check` Verdicts
+
+| Verdict | Meaning | Recommended Action |
+|---|---|---|
+| `rollback-risk` | 🔴 File from a landed fix is missing | Stop and inspect to avoid reintroducing a regression |
+| `anchor-rotated` | 🟠 File exists, but target symbol was renamed or removed | Check nearest symbol hint before assuming `already-done` |
+| `repeated-repair` | 🟡 Symbol has been repaired multiple times | Read prior rationale before patching again |
+| `shelved` | ⚠️ Approach was previously shelved or rejected | Check restart conditions before proceeding |
+| `already-done` | 🟢 Landed logic and symbol anchor are intact | Reuse existing implementation |
+| `unrecorded` | ⚪ No prior records | Safe to proceed; record afterward if significant |
+| `foreign-anchor` | ⚪ Points to a linked external repo in `.memledger.json` | Inspect the linked repository |
 
 ---
 
-## 🛡️ Contract Layer
+## 🛡️ Authority Boundaries & Multi-Repo Config
 
-The ledger answers *"why was this changed"*; the contract suite answers *"is the change still correct"*:
+- **Operator Protection**: Records distinguish `operator`, `agent`, and `tool` authority. MCP agent channels cannot write or supersede `operator` vetoes; record human-level constraints via local CLI:
+  ```bash
+  npx dsh-memledger add --operator --title "Avoid approach X" --type 决策 --status 搁置 --anchor "src/auth.js::verifyToken" --why "Introduces race condition under load"
+  ```
+- **Multi-Repo Search**: Add `.memledger.json` at the workspace root to search across sibling repositories:
+  ```json
+  {
+    "ledgers": [
+      { "path": "../core/docs/变更台账.md", "label": "core" }
+    ]
+  }
+  ```
 
-- **Anchor-targeted selection**: Cases declare `covers: ["lib/x.js::fn"]`; modified anchors trigger only their covering cases.
-- **Weighted scores**: `Σ(weight × pass) / Σweight`. Rollback-prevention cases get weight 5, acceptance criteria weight 3.
-- **Anti-self-certification**: No test framework dependency; `update` requires a `reason` and a spec-type ledger entry; `seenFail` encourages red-then-green.
+<details>
+<summary>📐 Expand: Ledger Entry Fields & CLI Reference</summary>
+
+### Ledger Entry Fields (`docs/变更台账.md`, append-only)
+- **Date / Type / Status**: Timestamp, category, and lifecycle state
+- **Repo / Requirement**: Repository label and optional `RQ-YYYYMMDD-NN` ID
+- **Background / Change / Why / Tradeoff**: Context, actual change, rationale, or restart condition
+- **Anchor**: `file::symbol` (line numbers disallowed)
+- **Signals / Keywords**: Error signatures for Failure-to-Recall and search tags
+
+### CLI Commands
+```bash
+npx dsh-memledger init    --target <platform> [--scope project|user] [--mode core|readonly|full]
+npx dsh-memledger doctor  [--root <dir>]
+npx dsh-memledger check   --paths <file1,file2> [--query <text>]
+npx dsh-memledger map     [--scope <dir>]
+npx dsh-memledger search  [--query <text>] [--detail] [--all]
+npx dsh-memledger add     --title <t> --type <tp> --status <st> --anchor <a> --why <w> [--operator]
+npx dsh-memledger verify  [--root <dir>]
+```
+
+</details>
 
 ---
 
-## 🚀 Installation
-
-### From npm (recommended)
+## 🛠️ Local Development
 
 ```bash
-npm install dsh-memledger
-```
-
-### In DSH
-
-Search `memledger` in the Plugin Manager for one-click installation.
-
-### From source
-
-```bash
-git clone https://gitee.com/ginorva/mem-ledger.git
-cd mem-ledger
-npm test   # 13 smoke test suites
+git clone https://github.com/Ginorva/memledger.git
+# Or Gitee mirror: git clone https://gitee.com/ginorva/mem-ledger.git
+cd memledger
+npm test
 ```
 
 ---
 
-## 🏛️ Acknowledgments & References
+## 🏛️ Acknowledgments
 
-1. **[Aider](https://github.com/paul-gauthier/aider)**: Pioneered the **Repo Map** concept — extracting export symbols via AST into a compact topology.
-2. **[Mem0](https://github.com/mem0ai/mem0)** & **ADR**: **Negative Memory** — treating failed and abandoned rationale as first-class citizens.
-3. **[DeepSeek Harness](https://github.com/deepseek-ai)**: Built on DSH's Cordis dependency injection lifecycle, Agent Tools contracts, and Client UI Slots extension mechanism.
+- **[Aider](https://github.com/paul-gauthier/aider)**: Compact AST Repo Map concept
+- **[Mem0](https://github.com/mem0ai/mem0) & ADR**: Negative Memory & Architecture Decision Records
+- **[DeepSeek Harness](https://github.com/deepseek-ai)**: Plugin ecosystem & tool contracts
 
 ---
 
 ## 📄 License
 
-MIT License © 2026 ginorva / MemLedger Contributors
+MIT License © 2026 Ginorva / MemLedger Contributors

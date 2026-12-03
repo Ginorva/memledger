@@ -1,0 +1,34 @@
+{
+  "name": "memledger",
+  "displayName": "MemLedger",
+  "version": "0.3.0",
+  "description": "Spatial repo map and temporal change ledger: symbol-level pre-change checks, evidence gates, failure-to-recall hooks, and regression prevention.",
+  "author": {
+    "name": "Ginorva",
+    "url": "https://github.com/Ginorva"
+  },
+  "homepage": "https://github.com/Ginorva/memledger#readme",
+  "repository": "https://github.com/Ginorva/memledger.git",
+  "license": "MIT",
+  "keywords": [
+    "memory",
+    "ledger",
+    "decision-log",
+    "repo-map",
+    "regression",
+    "rollback-detection",
+    "evidence-gate",
+    "mcp"
+  ],
+  "hooks": "./hooks/hooks.json",
+  "mcpServers": {
+    "memledger": {
+      "command": "node",
+      "args": [
+        "${CLAUDE_PLUGIN_ROOT}/bin/memledger-mcp.js",
+        "--platform=claude",
+        "--mode=core"
+      ]
+    }
+  }
+}
