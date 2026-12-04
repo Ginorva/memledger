@@ -1,6 +1,6 @@
 {
   "name": "memledger",
-  "version": "0.3.1",
+  "version": "0.3.2",
   "description": "Spatial repo map and temporal change ledger: symbol-level pre-change checks, evidence gates, negative memory, and regression prevention.",
   "author": {
     "name": "Ginorva",

@@ -1,6 +1,6 @@
 {
   "name": "dsh-memledger",
-  "version": "0.3.1",
+  "version": "0.3.2",
   "description": "Verifiable attribution, spatial repo map, and temporal change ledger for Claude Code, Codex, DSH, Cursor, OpenCode, and Gemini CLI — symbol-level anchor freshness, evidence gate, failure-to-recall, and executable contract suites.",
   "type": "module",
   "main": "lib/index.js",
@@ -66,7 +66,7 @@
     "dsh": "^0.2.2-rc.5 || ^0.2.3-alpha.2"
   },
   "scripts": {
-    "test": "node test/tools-smoke.mjs && node test/multi-ledger-smoke.mjs && node test/check-smoke.mjs && node test/requirement-smoke.mjs && node test/budget-smoke.mjs && node test/supersede-smoke.mjs && node test/schema-smoke.mjs && node test/fact-claims-smoke.mjs && node test/rules-smoke.mjs && node test/suite-smoke.mjs && node test/inject-rules-smoke.mjs && node test/client-view-smoke.mjs && node test/dashboard-empty-smoke.mjs && node test/rsi-smoke.mjs && node test/engines-range-smoke.mjs && node test/ml-persist-smoke.mjs && node test/anchor-freshness-smoke.mjs && node test/authority-smoke.mjs && node test/evidence-gate-smoke.mjs && node test/failure-echo-smoke.mjs && node test/archive-smoke.mjs && node test/recall-export-smoke.mjs && node test/measure-tool-budget.mjs && node test/mcp-server-smoke.mjs && node test/cross-platform-smoke.mjs && node test/audit-suite.mjs"
+    "test": "node test/tools-smoke.mjs && node test/multi-ledger-smoke.mjs && node test/check-smoke.mjs && node test/requirement-smoke.mjs && node test/budget-smoke.mjs && node test/supersede-smoke.mjs && node test/schema-smoke.mjs && node test/fact-claims-smoke.mjs && node test/rules-smoke.mjs && node test/suite-smoke.mjs && node test/inject-rules-smoke.mjs && node test/rule-lint-smoke.mjs && node test/client-view-smoke.mjs && node test/dashboard-empty-smoke.mjs && node test/rsi-smoke.mjs && node test/engines-range-smoke.mjs && node test/ml-persist-smoke.mjs && node test/anchor-freshness-smoke.mjs && node test/authority-smoke.mjs && node test/evidence-gate-smoke.mjs && node test/approval-gate-smoke.mjs && node test/failure-echo-smoke.mjs && node test/feedback-loop-smoke.mjs && node test/archive-smoke.mjs && node test/recall-export-smoke.mjs && node test/measure-tool-budget.mjs && node test/mcp-server-smoke.mjs && node test/cross-platform-smoke.mjs && node test/audit-suite.mjs"
   },
   "license": "MIT",
   "exports": {

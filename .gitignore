@@ -14,6 +14,7 @@ docs/程序/
 docs/需求/
 docs/验收审计.md
 docs/记忆导出.md
+docs/记忆导出.jsonl
 # local benchmark data
 test/benchmark-results.json
 # scratch dirs created by the smoke tests
