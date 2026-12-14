@@ -9,15 +9,16 @@
 // only injects the long-stable `tools` service.
 //
 // So the contract this file freezes is narrow and deliberate:
-//   * every build we have actually run on is accepted, and
-//   * nothing beyond 0.2.x is claimed.
+//   * every 0.2.x and 0.3.0 preview/release build we target is accepted, and
+//   * nothing >= 0.4.0 or below 0.2.2-rc.5 is claimed.
 //
-// The matcher below is a hand-rolled subset of node-semver (only `^` branches
-// joined by `||`) so the test needs no dependency. It reproduces the rule that
-// caused the break: a prerelease version only satisfies a range when a
-// comparator with the same [major, minor, patch] tuple also carries a
-// prerelease — which is why `^0.2.2-rc.5` alone would have rejected the release
-// machine's 0.2.3-alpha.2, and why the range has to name both tuples.
+// The matcher below is a hand-rolled subset of node-semver (`^` and `>=`/`<`
+// comparators joined by `||`) so the test needs no dependency. It reproduces
+// the rule that caused the break: a prerelease version only satisfies a branch
+// when a comparator in that branch with the same [major, minor, patch] tuple
+// also carries a prerelease — which is why `^0.2.2-rc.5` alone would have
+// rejected 0.2.3-alpha.2, and why 0.3.0-rc.1 requires an explicit 0.3.0
+// prerelease branch (`>=0.3.0-alpha.1 <0.4.0-0`).
 
 import { readFileSync } from 'node:fs'
 import { dirname, join } from 'node:path'
@@ -88,28 +89,64 @@ function satisfiesCaret(version, lowerText) {
   return compare(v, lower) >= 0 && compare(v, caretUpperBound(lower)) < 0
 }
 
+function parseComparator(token) {
+  const m = /^(>=|<=|>|<|=|\^)?(.+)$/.exec(token.trim())
+  if (!m) throw new Error('cannot parse comparator ' + JSON.stringify(token))
+  const op = m[1] || '='
+  const ver = parseVersion(m[2])
+  if (ver === null) throw new Error('cannot parse range bound ' + JSON.stringify(token))
+  return { op, ver }
+}
+
+function checkOp(v, op, bound) {
+  const cmp = compare(v, bound)
+  if (op === '>=') return cmp >= 0
+  if (op === '<=') return cmp <= 0
+  if (op === '>') return cmp > 0
+  if (op === '<') return cmp < 0
+  return cmp === 0
+}
+
+function satisfiesBranch(version, branch) {
+  const v = parseVersion(version)
+  if (v === null) return false
+  const cleaned = branch.trim()
+  if (!cleaned) return false
+  if (cleaned.startsWith('^')) {
+    return satisfiesCaret(version, cleaned.slice(1))
+  }
+  const tokens = cleaned.split(/\s+/).filter(Boolean)
+  const comps = tokens.map(parseComparator)
+  if (v.pre.length > 0) {
+    const hasMatchingPreTuple = comps.some(
+      ({ ver }) => ver.pre.length > 0 && ver.major === v.major && ver.minor === v.minor && ver.patch === v.patch,
+    )
+    if (!hasMatchingPreTuple) return false
+  }
+  return comps.every(({ op, ver }) => checkOp(v, op, ver))
+}
+
 function satisfies(version, range) {
   if (typeof range !== 'string' || range.trim() === '') return false
-  return range.split('||').some((branch) => {
-    const cleaned = branch.trim()
-    if (!cleaned.startsWith('^')) throw new Error('this guard only understands ^ branches, got ' + JSON.stringify(cleaned))
-    return satisfiesCaret(version, cleaned.slice(1))
-  })
+  return range.split('||').some((branch) => satisfiesBranch(version, branch))
 }
 
 console.log('engines.dsh is declared:')
 check('engines.dsh is a non-empty string', typeof declared === 'string' && declared.trim() !== '', JSON.stringify(declared))
 check('range is parseable', satisfies('0.2.3-alpha.2', declared))
 
-console.log('builds we have actually run on are accepted:')
+console.log('builds we have actually run on or target are accepted:')
 check('0.2.2-rc.5 (the devices that broke)', satisfies('0.2.2-rc.5', declared))
 check('0.2.3-alpha.2 (release machine)', satisfies('0.2.3-alpha.2', declared))
 check('0.2.2 stable', satisfies('0.2.2', declared))
 check('0.2.9 stable', satisfies('0.2.9', declared))
+check('0.3.0-alpha.1 (0.3.0 preview line)', satisfies('0.3.0-alpha.1', declared))
+check('0.3.0-rc.1 (DSH 0.3.0 release candidate)', satisfies('0.3.0-rc.1', declared))
+check('0.3.0 stable', satisfies('0.3.0', declared))
 
-console.log('nothing beyond 0.2.x is claimed:')
-check('0.3.0 is refused', satisfies('0.3.0', declared) === false)
-check('0.3.0-alpha.1 is refused', satisfies('0.3.0-alpha.1', declared) === false)
+console.log('nothing >= 0.4.0 or unanchored prerelease is claimed:')
+check('0.4.0-rc.1 is refused', satisfies('0.4.0-rc.1', declared) === false)
+check('0.4.0 is refused', satisfies('0.4.0', declared) === false)
 check('0.2.4-alpha.1 is not silently claimed', satisfies('0.2.4-alpha.1', declared) === false)
 check('0.1.9 is refused', satisfies('0.1.9', declared) === false)
 check('an older build than the supported floor is refused', satisfies('0.2.2-rc.1', declared) === false)

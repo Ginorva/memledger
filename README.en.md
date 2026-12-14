@@ -1,5 +1,9 @@
 # MemLedger (`dsh-memledger`)
 
+[![npm version](https://img.shields.io/npm/v/dsh-memledger)](https://www.npmjs.com/package/dsh-memledger)
+[![Awesome DSH Plugin](https://awesome-dsh-plugin.com/api/badge/Ginorva/memledger)](https://awesome-dsh-plugin.com/p/Ginorva/memledger/)
+[![dshfind](https://dshfind.com/api/badge/Ginorva/memledger)](https://dshfind.com/api/card/Ginorva/memledger?lang=en)
+
 **[中文](README.md)** | **[English](README.en.md)** | **[GitHub](https://github.com/Ginorva/memledger)** | **[Gitee Mirror](https://gitee.com/ginorva/mem-ledger)** | **[npm](https://www.npmjs.com/package/dsh-memledger)**
 
 > **A spatial map for code, a temporal ledger for decisions.**  
@@ -14,6 +18,7 @@ Long-running AI coding workflows suffer from two recurring losses: **blind full-
 - **Spatial Repo Map**: Extracts AST export signatures into a compact skeleton map so agents locate module boundaries without scanning giant files.
 - **Symbol-Level Change Ledger**: Indexes decisions by `file::symbol` anchors, checking for duplicate repairs, shelved approaches, and rollback risks before edits happen.
 - **Failure-to-Recall & Contract Checks**: Surfaces matching historical pitfalls when a tool fails and verifies landed logic with declarative executable checks.
+- **v0.4.0 Hardening & Minimalism**: Supports DSH `0.3.0-rc.1` and MCP `2026-07-28`, write-ahead `pending` receipts, secret redaction & retrospective scanning, scope confinement, sidecar chain replay, citation-verified adoption, TIMR interface mismatch diagnostics, and a Freehand-style `descriptive` zero-workflow rule variant.
 
 ---
 

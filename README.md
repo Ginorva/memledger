@@ -1,5 +1,9 @@
 # MemLedger (`dsh-memledger`)
 
+[![npm version](https://img.shields.io/npm/v/dsh-memledger)](https://www.npmjs.com/package/dsh-memledger)
+[![Awesome DSH Plugin](https://awesome-dsh-plugin.com/api/badge/Ginorva/memledger)](https://awesome-dsh-plugin.com/p/Ginorva/memledger/)
+[![dshfind](https://dshfind.com/api/badge/Ginorva/memledger)](https://dshfind.com/api/card/Ginorva/memledger?lang=zh)
+
 **[中文](README.md)** | **[English](README.en.md)** | **[GitHub](https://github.com/Ginorva/memledger)** | **[Gitee](https://gitee.com/ginorva/mem-ledger)** | **[npm](https://www.npmjs.com/package/dsh-memledger)**
 
 > **空间有地图，时间有台账。**  
@@ -14,6 +18,7 @@ AI 编程在长线迭代中常见两个损耗：**每次新开会话全盘扫代
 - **代码骨架地图（Repo Map）**：通过 AST 提取导出符号与签名生成紧凑地图，不读大文件即可定位模块边界。
 - **符号级变更台账（Change Ledger）**：以 `文件::符号` 为锚点记录“做了什么”与“为什么做 / 为什么否决”，改前预检重复修复、架构漂移与回滚风险。
 - **失败召回与可执行契约**：命令报错命中历史信号时自动提示过往解法；关键逻辑可绑定轻量可执行断言，防止回归。
+- **极简适配与防失效护城河（v0.4.0）**：兼容 DSH `0.3.0-rc.1` 与 MCP `2026-07-28`，内置写前 `pending` 回执、密钥脱敏与回扫、作用域隔离、旁挂完整性链重放、引用标记真采纳、TIMR 接口错配诊断，并提供面向前沿模型的 `descriptive` 无流程规则变体。
 
 ---
 

@@ -3,14 +3,35 @@
 // Usage: node scripts/probe-distribution.mjs
 
 import { createHash } from 'node:crypto'
+import { fileURLToPath } from 'node:url'
 
 const PKG = 'dsh-memledger'
+
+export function analyzeAwesomeIndex(list, pkg = PKG) {
+  const items = Array.isArray(list) ? list : []
+  const matched = items.filter((p) => p?.name === pkg)
+  const memoryCategoryCount = items.filter((p) => {
+    const cat = p?.metadata?.category ?? p?.category ?? ''
+    return String(cat).toLowerCase() === 'memory'
+  }).length
+  const firstEntry = matched[0] ?? null
+  const entryKeywords = firstEntry?.metadata?.keywords ?? firstEntry?.keywords ?? []
+  const entryKeywordsEmpty = !Array.isArray(entryKeywords) || entryKeywords.length === 0
+  return {
+    listed: matched.length >= 1,
+    hits: matched.length,
+    memoryCategoryCount,
+    entryVersion: firstEntry?.version ?? null,
+    entryCategory: firstEntry?.metadata?.category ?? firstEntry?.category ?? null,
+    entryKeywordsEmpty,
+  }
+}
 
 async function fetchStatus(url, timeoutMs = 15000) {
   const controller = new AbortController()
   const timer = setTimeout(() => controller.abort(), timeoutMs)
   try {
-    const res = await fetch(url, { signal: controller.signal, headers: { 'user-agent': 'dsh-memledger-probe/0.3.2' } })
+    const res = await fetch(url, { signal: controller.signal, headers: { 'user-agent': 'dsh-memledger-probe/0.4.0' } })
     const text = await res.text()
     return { ok: res.ok, status: res.status, text }
   } catch (err) {
@@ -30,21 +51,17 @@ async function main() {
 
   // 1. awesome-dsh-plugin index.json
   const awesome = await fetchStatus('https://awesome-dsh-plugin.com/index.json')
-  let awesomeHits = 0
-  let awesomeMemoryTotal = 0
+  let awesomeParsed = { listed: false, hits: 0, memoryCategoryCount: 0, entryVersion: null, entryCategory: null, entryKeywordsEmpty: true }
   if (awesome.ok) {
     try {
       const json = JSON.parse(awesome.text)
       const list = Array.isArray(json?.plugins) ? json.plugins : Array.isArray(json) ? json : []
-      awesomeHits = list.filter((p) => p?.name === PKG).length
-      awesomeMemoryTotal = list.filter((p) => String(p?.category ?? '').toLowerCase() === 'memory').length
+      awesomeParsed = analyzeAwesomeIndex(list, PKG)
     } catch { /* ignore */ }
   }
   report.surfaces.awesomeIndex = {
     status: awesome.status,
-    listed: awesomeHits >= 1,
-    hits: awesomeHits,
-    memoryCategoryCount: awesomeMemoryTotal,
+    ...awesomeParsed,
   }
 
   // 2. dsh-plugin-shop-catalog (pointer file -> plugins.<sha256>.json)
@@ -88,9 +105,14 @@ async function main() {
     repository: shopEntry?.repository ?? null,
   }
 
-  // 3. dsh.so artifact page
-  const dshSo = await fetchStatus(`https://www.dsh.so/artifact/${PKG}/`)
-  report.surfaces.dshSoArtifact = { status: dshSo.status, listed: dshSo.status === 200 }
+  // 3. dsh.so artifact page (check both trailing-slash and bare slug)
+  const dshSoSlash = await fetchStatus(`https://www.dsh.so/artifact/${PKG}/`)
+  const dshSoBare = dshSoSlash.status === 200 ? dshSoSlash : await fetchStatus(`https://www.dsh.so/artifact/${PKG}`)
+  report.surfaces.dshSoArtifact = {
+    status: dshSoBare.status === 200 ? 200 : dshSoSlash.status,
+    listed: dshSoSlash.status === 200 || dshSoBare.status === 200,
+    checkedUrls: [`https://www.dsh.so/artifact/${PKG}/`, `https://www.dsh.so/artifact/${PKG}`],
+  }
 
   // 4. dshfind.com badge API (test both Ginorva/memledger and isaytk/mem-ledger)
   const findTargets = ['Ginorva/memledger', 'isaytk/mem-ledger']
@@ -124,4 +146,6 @@ async function main() {
   console.log(JSON.stringify(report, null, 2))
 }
 
-main()
+if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
+  main()
+}
