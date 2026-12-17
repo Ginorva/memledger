@@ -1,6 +1,6 @@
 {
   "name": "dsh-memledger",
-  "version": "0.5.0",
+  "version": "0.5.1",
   "description": "Verifiable attribution, spatial repo map, and temporal change ledger for Claude Code, Codex, DSH, WorkBuddy, Cursor, OpenCode, and Gemini CLI — symbol-level anchor freshness, evidence gate, failure-to-recall, and executable contract suites.",
   "type": "module",
   "main": "lib/index.js",

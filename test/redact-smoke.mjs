@@ -74,10 +74,10 @@ async function main() {
       rUrl,
     )
 
-    // 6. Normal Chinese/English technical prose remains byte-for-byte unchanged
-    const prose = '使用 token 分词优化 BM25 检索引擎，API p95 延迟从 120ms 降至 15ms（no secrets here）。'
+    // 6. Normal Chinese/English technical prose and api_*/key_* identifiers remain byte-for-byte unchanged
+    const prose = '使用 token 分词优化 api_gateway_index 与 key_management_v2（api-remote-access p95 延迟从 120ms 降至 15ms，no secrets here）。'
     check(
-      '6. ordinary technical prose untouched',
+      '6. ordinary technical prose & api_*/key_* identifiers untouched',
       redactSecrets(prose) === prose && containsSecret(prose) === false,
       redactSecrets(prose),
     )

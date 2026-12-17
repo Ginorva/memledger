@@ -148,6 +148,38 @@ async function main() {
     canonicalEntryHash(sampleEntry) === canonicalEntryHash({ ...sampleEntry }),
   )
 
+  // 10. Nested type array (e.g. ['string', 'null']) in output.schema is rejected (DSH 0.3.0-rc.3)
+  const mapSpec = specs.find((s) => s.name === 'ledger_map')
+  const badArrayType = {
+    ...mapSpec,
+    output: {
+      ...mapSpec.output,
+      schema: {
+        type: 'object',
+        properties: {
+          ok: { type: 'boolean' },
+          nested: { type: 'object', properties: { nullable: { type: ['string', 'null'] } }, additionalProperties: false },
+          message: { type: 'string' },
+        },
+        required: ['ok', 'message'],
+        additionalProperties: false,
+      },
+    },
+  }
+  const badArrayRes = assertToolDefinition(badArrayType)
+  check(
+    '10. nested type array in output.schema is rejected',
+    !badArrayRes.ok && badArrayRes.problems.some((p) => p.includes('type arrays are not supported')),
+    JSON.stringify(badArrayRes),
+  )
+
+  // 11. ledger_cite also passes assertToolDefinition
+  const citeSpecs = buildToolSpecs({ mode: 'full', includeCite: true })
+  check(
+    '11. includeCite=true passes assertToolDefinitions (all 9 tools)',
+    assertToolDefinitions(citeSpecs).ok && citeSpecs.length === 9,
+  )
+
   console.log(failures === 0 ? '\nALL TOOL CONTRACT CHECKS PASSED' : `\n${failures} CHECK(S) FAILED`)
   process.exit(failures === 0 ? 0 : 1)
 }
