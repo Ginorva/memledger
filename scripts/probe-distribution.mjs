@@ -31,7 +31,7 @@ async function fetchStatus(url, timeoutMs = 15000) {
   const controller = new AbortController()
   const timer = setTimeout(() => controller.abort(), timeoutMs)
   try {
-    const res = await fetch(url, { signal: controller.signal, headers: { 'user-agent': 'dsh-memledger-probe/0.4.0' } })
+    const res = await fetch(url, { signal: controller.signal, headers: { 'user-agent': 'dsh-memledger-probe/0.5.0' } })
     const text = await res.text()
     return { ok: res.ok, status: res.status, text }
   } catch (err) {

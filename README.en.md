@@ -7,7 +7,7 @@
 **[中文](README.md)** | **[English](README.en.md)** | **[GitHub](https://github.com/Ginorva/memledger)** | **[Gitee Mirror](https://gitee.com/ginorva/mem-ledger)** | **[npm](https://www.npmjs.com/package/dsh-memledger)**
 
 > **A spatial map for code, a temporal ledger for decisions.**  
-> Zero-dependency engineering memory & regression guard for AI coding (Node.js `>= 20`). All state is stored as plain Markdown / JSON inside your repository's `docs/` folder and shared seamlessly across **Claude Code, Codex, DSH, Cursor, Windsurf, Cline, OpenCode, and Gemini CLI**.
+> Zero-dependency engineering memory & regression guard for AI coding (Node.js `>= 20`). All state is stored as plain Markdown / JSON inside your repository's `docs/` folder (or an isolated external vault) and shared seamlessly across **Claude Code, Codex, DSH, WorkBuddy, Cursor, Windsurf, Cline, OpenCode, and Gemini CLI**.
 
 ---
 
@@ -18,7 +18,8 @@ Long-running AI coding workflows suffer from two recurring losses: **blind full-
 - **Spatial Repo Map**: Extracts AST export signatures into a compact skeleton map so agents locate module boundaries without scanning giant files.
 - **Symbol-Level Change Ledger**: Indexes decisions by `file::symbol` anchors, checking for duplicate repairs, shelved approaches, and rollback risks before edits happen.
 - **Failure-to-Recall & Contract Checks**: Surfaces matching historical pitfalls when a tool fails and verifies landed logic with declarative executable checks.
-- **v0.4.0 Hardening & Minimalism**: Supports DSH `0.3.0-rc.1` and MCP `2026-07-28`, write-ahead `pending` receipts, secret redaction & retrospective scanning, scope confinement, sidecar chain replay, citation-verified adoption, TIMR interface mismatch diagnostics, and a Freehand-style `descriptive` zero-workflow rule variant.
+- **Zero-Human Automation & Security Vaults (v0.5.0)**: Machine-verified sidecar receipts, deterministic self-healing patrol (`patrol`), isolated read-only subagent adversarial review (`review --subagent`, configurable for uncovered high-risk entries only), outcome-driven online ML + shadow arm auto-eval (`eval`), plus external Vault storage, `.gitignore` / `.git/info/exclude` hygiene templates, private-network/cloud secret redaction, AES-256-GCM encrypted backup/restore, and **WorkBuddy** integration.
+- **Core Hardening & Minimalism (v0.4.0+)**: Supports DSH `0.3.0-rc.1` and MCP `2026-07-28`, write-ahead `pending` receipts, secret redaction & retrospective scanning, scope confinement, sidecar chain replay, citation-verified adoption, TIMR interface mismatch diagnostics, and a Freehand-style `descriptive` zero-workflow rule variant.
 
 ---
 
@@ -137,12 +138,26 @@ Configures `.gemini/settings.json` and `GEMINI.md`:
 npx dsh-memledger init --target gemini --scope project
 ```
 
+---
+
+### 9. WorkBuddy
+
+Configures `.workbuddy/mcp.json`, `PostToolUse` / `PostToolUseFailure` hooks (`.workbuddy/settings.json`), `.workbuddy/skills/memledger/SKILL.md`, and rules (`AGENTS.md` / `CODEBUDDY.md` for project scope, `~/.workbuddy/rules/memledger.md` for user scope):
+```bash
+# Project scope
+npx dsh-memledger init --target workbuddy --scope project
+
+# Or user scope (~/.workbuddy/)
+npx dsh-memledger init --target workbuddy --scope user
+```
+> On WorkBuddy Desktop, click **Trust** once on the `memledger` connector in Plugins / MCP Servers after initial setup. You can also run `npm run build:workbuddy-connector` to generate a WorkBuddy Connector Marketplace package (`dist/workbuddy-connector/`).
+
 <details>
 <summary>💡 Tip: Multi-platform setup & status check</summary>
 
-- Combine multiple targets or configure all 7 external platforms at once:
+- Combine multiple targets or configure all 8 external platforms at once:
   ```bash
-  npx dsh-memledger init --target cursor,opencode,gemini --scope project
+  npx dsh-memledger init --target cursor,opencode,gemini,workbuddy --scope project
   npx dsh-memledger init --target all --scope project
   ```
 - When `init` runs from an ephemeral `npx` cache, it automatically writes a durable `npx -y --package=dsh-memledger` command (or pass `--npx` explicitly) so MCP configs never break on cache cleanup.
@@ -222,13 +237,19 @@ Keep initial prompt overhead small by choosing what `memledger-mcp` exposes via 
 
 ### CLI Commands
 ```bash
-npx dsh-memledger init    --target <platform|all> [--scope project|user] [--mode core|readonly|full] [--npx]
-npx dsh-memledger doctor  [--root <dir>]
-npx dsh-memledger check   --paths <file1,file2> [--query <text>]
-npx dsh-memledger map     [--scope <dir>]
-npx dsh-memledger search  [--query <text>] [--detail] [--all]
-npx dsh-memledger add     --title <t> --type <tp> --status <st> --anchor <a> --why <w> --keywords <k1,k2> [--operator]
-npx dsh-memledger verify  [--root <dir>]
+npx dsh-memledger init      --target <platform|all> [--scope project|user] [--mode core|readonly|full] [--npx] [--gitignore|--git-exclude]
+npx dsh-memledger doctor    [--root <dir>]
+npx dsh-memledger check     --paths <file1,file2> [--query <text>]
+npx dsh-memledger map       [--scope <dir>]
+npx dsh-memledger search    [--query <text>] [--detail] [--all]
+npx dsh-memledger add       --title <t> --type <tp> --status <st> --anchor <a> --why <w> --keywords <k1,k2> [--operator]
+npx dsh-memledger verify    [--secrets|--patrol|--probe|--review|--eval] [--apply] [--root <dir>]
+npx dsh-memledger patrol    [--apply] [--probes] [--root <dir>]
+npx dsh-memledger review    [<CL-id>|--pending] [--packet] [--subagent] [--runner auto|claude|codex|command|none] [--high-risk] [--uncovered-only] [--all]
+npx dsh-memledger eval      [--root <dir>] [--json]
+npx dsh-memledger security  [--external|--local] [--storage-root <dir>] [--migrate] [--gitignore|--git-exclude] [--ignore-ledger] [--template] [--private-net] [--strict-secret]
+npx dsh-memledger export    [--out <file.enc>] [--passphrase <p>]
+npx dsh-memledger import    --in <file.enc> [--passphrase <p>] [--force] [--dry-run]
 ```
 
 </details>

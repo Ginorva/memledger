@@ -7,7 +7,7 @@
 **[中文](README.md)** | **[English](README.en.md)** | **[GitHub](https://github.com/Ginorva/memledger)** | **[Gitee](https://gitee.com/ginorva/mem-ledger)** | **[npm](https://www.npmjs.com/package/dsh-memledger)**
 
 > **空间有地图，时间有台账。**  
-> 面向 AI 编程的零依赖工程记忆与防倒车工具（Node.js `>= 20`）。所有数据以纯文本 Markdown / JSON 保存在项目 `docs/` 目录中，可在 **Claude Code、Codex、DSH、Cursor、Windsurf、Cline、OpenCode、Gemini CLI** 之间共享同一份代码骨架与决策台账。
+> 面向 AI 编程的零依赖工程记忆与防倒车工具（Node.js `>= 20`）。所有数据以纯文本 Markdown / JSON 保存在项目 `docs/` 目录（或仓外私密 Vault 目录）中，可在 **Claude Code、Codex、DSH、WorkBuddy、Cursor、Windsurf、Cline、OpenCode、Gemini CLI** 之间共享同一份代码骨架与决策台账。
 
 ---
 
@@ -18,7 +18,8 @@ AI 编程在长线迭代中常见两个损耗：**每次新开会话全盘扫代
 - **代码骨架地图（Repo Map）**：通过 AST 提取导出符号与签名生成紧凑地图，不读大文件即可定位模块边界。
 - **符号级变更台账（Change Ledger）**：以 `文件::符号` 为锚点记录“做了什么”与“为什么做 / 为什么否决”，改前预检重复修复、架构漂移与回滚风险。
 - **失败召回与可执行契约**：命令报错命中历史信号时自动提示过往解法；关键逻辑可绑定轻量可执行断言，防止回归。
-- **极简适配与防失效护城河（v0.4.0）**：兼容 DSH `0.3.0-rc.1` 与 MCP `2026-07-28`，内置写前 `pending` 回执、密钥脱敏与回扫、作用域隔离、旁挂完整性链重放、引用标记真采纳、TIMR 接口错配诊断，并提供面向前沿模型的 `descriptive` 无流程规则变体。
+- **零人工自动化与安全防线（v0.5.0）**：支持旁挂机器验签、确定性自愈巡检（`patrol`）、独立只读子代理对抗复核（`review --subagent` 可配置仅对无契约高风险条目触发）、行为结局驱动的在线 ML + Shadow 对照臂自动 Eval（`eval`），以及仓外 Vault 存储、`.gitignore` / `.git/info/exclude` 隐身隔离、内网/云凭据脱敏、AES-256-GCM 加密导出与 **WorkBuddy** 全栈适配。
+- **核心防失效护城河（v0.4.0+）**：兼容 DSH `0.3.0-rc.1` 与 MCP `2026-07-28`，内置写前 `pending` 回执、密钥脱敏与回扫、作用域隔离、旁挂完整性链重放、引用标记真采纳、TIMR 接口错配诊断，并提供面向前沿模型的 `descriptive` 无流程规则变体。
 
 ---
 
@@ -138,12 +139,26 @@ npx dsh-memledger init --target opencode --scope project
 npx dsh-memledger init --target gemini --scope project
 ```
 
+---
+
+### 9. WorkBuddy
+
+自动配置 `.workbuddy/mcp.json`、`PostToolUse` / `PostToolUseFailure` Hook（`.workbuddy/settings.json`）、`.workbuddy/skills/memledger/SKILL.md` 与规则文件（项目级 `AGENTS.md` / `CODEBUDDY.md`，用户级 `~/.workbuddy/rules/memledger.md`）：
+```bash
+# 当前项目
+npx dsh-memledger init --target workbuddy --scope project
+
+# 或全局用户级（~/.workbuddy/）
+npx dsh-memledger init --target workbuddy --scope user
+```
+> 首次在 WorkBuddy 接入新 MCP 后，请在界面「插件 / MCP 服务器」面板中对 `memledger` 点一次 **Trust** 确认连接。也可运行 `npm run build:workbuddy-connector` 生成可直接提交 WorkBuddy Connector 开放平台的标准连接器包（`dist/workbuddy-connector/`）。
+
 <details>
 <summary>💡 提示：多平台组合初始化与状态检查</summary>
 
-- 支持逗号组合多个平台，或用 `--target all` 一次初始化全部 7 个外部平台：
+- 支持逗号组合多个平台，或用 `--target all` 一次初始化全部 8 个外部平台：
   ```bash
-  npx dsh-memledger init --target cursor,opencode,gemini --scope project
+  npx dsh-memledger init --target cursor,opencode,gemini,workbuddy --scope project
   npx dsh-memledger init --target all --scope project
   ```
 - 若通过临时 `npx` 运行 `init`，适配器会自动写入稳定的 `npx -y --package=dsh-memledger` 启动命令（也可显式传 `--npx`），避免指向失效的临时缓存目录。
@@ -202,12 +217,22 @@ npx dsh-memledger init --target gemini --scope project
   ```bash
   npx dsh-memledger add --operator --title "禁用方案 X" --type 决策 --status 搁置 --anchor "src/auth.js::verifyToken" --why "存在并发竞态风险" --keywords "并发竞态,权限边界"
   ```
-- **跨仓库聚合检索**：在工作区根目录添加 `.memledger.json`（亦兼容旧版 `.dsh/memledger.json`），即可在检索时聚合其他关联仓库的台账：
+- **跨仓库聚合检索与安全隔离（`.memledger.json`）**：在工作区根目录添加 `.memledger.json`（亦兼容旧版 `.dsh/memledger.json`），即可聚合关联仓库台账、开启仓外 Vault 存储或内网/严格防泄露策略：
   ```json
   {
     "ledgers": [
       { "path": "../core/docs/变更台账.md", "label": "核心库" }
-    ]
+    ],
+    "storage": "external",
+    "redactPrivateNet": true,
+    "strictSecretBlock": false,
+    "review": {
+      "onlyHighRisk": true,
+      "uncoveredOnly": true,
+      "subagent": false,
+      "runner": "auto",
+      "maxPerRun": 3
+    }
   }
   ```
 
@@ -227,13 +252,19 @@ npx dsh-memledger init --target gemini --scope project
 
 ### CLI 常用命令
 ```bash
-npx dsh-memledger init    --target <platform|all> [--scope project|user] [--mode core|readonly|full] [--npx]
-npx dsh-memledger doctor  [--root <dir>]
-npx dsh-memledger check   --paths <file1,file2> [--query <text>]
-npx dsh-memledger map     [--scope <dir>]
-npx dsh-memledger search  [--query <text>] [--detail] [--all]
-npx dsh-memledger add     --title <t> --type <tp> --status <st> --anchor <a> --why <w> --keywords <k1,k2> [--operator]
-npx dsh-memledger verify  [--root <dir>]
+npx dsh-memledger init      --target <platform|all> [--scope project|user] [--mode core|readonly|full] [--npx] [--gitignore|--git-exclude]
+npx dsh-memledger doctor    [--root <dir>]
+npx dsh-memledger check     --paths <file1,file2> [--query <text>]
+npx dsh-memledger map       [--scope <dir>]
+npx dsh-memledger search    [--query <text>] [--detail] [--all]
+npx dsh-memledger add       --title <t> --type <tp> --status <st> --anchor <a> --why <w> --keywords <k1,k2> [--operator]
+npx dsh-memledger verify    [--secrets|--patrol|--probe|--review|--eval] [--apply] [--root <dir>]
+npx dsh-memledger patrol    [--apply] [--probes] [--root <dir>]
+npx dsh-memledger review    [<CL-id>|--pending] [--packet] [--subagent] [--runner auto|claude|codex|command|none] [--high-risk] [--uncovered-only] [--all]
+npx dsh-memledger eval      [--root <dir>] [--json]
+npx dsh-memledger security  [--external|--local] [--storage-root <dir>] [--migrate] [--gitignore|--git-exclude] [--ignore-ledger] [--template] [--private-net] [--strict-secret]
+npx dsh-memledger export    [--out <file.enc>] [--passphrase <p>]
+npx dsh-memledger import    --in <file.enc> [--passphrase <p>] [--force] [--dry-run]
 ```
 
 </details>

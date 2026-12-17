@@ -6,6 +6,12 @@ import { join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { analyzeAwesomeIndex } from '../scripts/probe-distribution.mjs'
 import { buildClaudeBundle, validateClaudeBundleDir } from '../scripts/build-claude-bundle.mjs'
+import {
+  buildWorkBuddyConnector,
+  buildWorkBuddySkill,
+  validateWorkBuddyConnectorDir,
+  validateWorkBuddySkillDir,
+} from '../scripts/build-workbuddy-connector.mjs'
 
 const ROOT = join(fileURLToPath(new URL('..', import.meta.url)))
 const LAB = join(ROOT, '.tmp-dist-bundle')
@@ -93,6 +99,26 @@ async function main() {
     check(
       '7. dsh-recall-rebuild source adapter spec documented',
       existsSync(join(ROOT, 'docs', 'dsh-recall-rebuild-source.md')),
+    )
+
+    // 8. WorkBuddy Connector bundle builds and passes connector validation
+    const wbOutDir = join(LAB, 'wb-connector')
+    const wbBuilt = buildWorkBuddyConnector(wbOutDir, { srcRoot: ROOT })
+    const wbVal = validateWorkBuddyConnectorDir(wbOutDir)
+    check(
+      '8. WorkBuddy connector package builds cleanly with connector-meta.json, mcp.json, icon.svg, and SKILL.md',
+      wbBuilt.ok === true && wbVal.ok === true,
+      JSON.stringify({ wbBuilt, wbVal }),
+    )
+
+    // 9. WorkBuddy personal-developer Skill package passes open-platform frontmatter parser rules
+    const wbSkillOutDir = join(LAB, 'wb-skill')
+    const wbSkillBuilt = buildWorkBuddySkill(wbSkillOutDir, { srcRoot: ROOT })
+    const wbSkillVal = validateWorkBuddySkillDir(wbSkillOutDir)
+    check(
+      '9. WorkBuddy Skill package passes open.workbuddy.cn frontmatter & examples cap validation',
+      wbSkillBuilt.ok === true && wbSkillVal.ok === true,
+      JSON.stringify({ wbSkillBuilt, wbSkillVal }),
     )
 
     console.log(failures === 0 ? '\nALL DISTRIBUTION CHECKS PASSED' : `\n${failures} CHECK(S) FAILED`)

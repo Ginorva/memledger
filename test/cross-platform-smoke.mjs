@@ -7,7 +7,7 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { handleHookPayload } from '../lib/hook-handler.js'
-import { configureClaude, configureCodex, inspectPlatformStatus, isNpxCachePath } from '../lib/platform-adapters.js'
+import { configureClaude, configureCodex, configureWorkBuddy, inspectPlatformStatus, isNpxCachePath } from '../lib/platform-adapters.js'
 import { parseCliArgs, runCli } from '../lib/cli.js'
 import { withLedgerLock } from '../lib/ledger-manager.js'
 import { isValidProgramName } from '../lib/suite.js'
@@ -203,17 +203,17 @@ async function main() {
     })
     check('inspectPlatformStatus detects project Claude & Codex readiness', status.claude.projectMcp && status.claude.projectHook && status.claude.projectRules && status.codex.projectMcp && status.codex.projectRules)
 
-    console.log('2b. Multi-IDE / Agent Adapters (Cursor, Windsurf, Cline, OpenCode, Gemini CLI):')
+    console.log('2b. Multi-IDE / Agent Adapters (Cursor, Windsurf, Cline, OpenCode, Gemini CLI, WorkBuddy):')
     let everyOut = ''
     const everyCode = await runCli([
       'init',
       '--root', REPO,
-      '--target', 'cursor,windsurf,cline,opencode,gemini',
+      '--target', 'cursor,windsurf,cline,opencode,gemini,workbuddy',
       '--scope', 'project',
       '--mode', 'core',
       '--json',
     ], { stdout: (s) => { everyOut += s }, stderr: () => {} })
-    check('CLI init configures all 5 additional platforms cleanly', everyCode === 0 && JSON.parse(everyOut).results.length === 5, everyOut)
+    check('CLI init configures all 6 additional platforms cleanly', everyCode === 0 && JSON.parse(everyOut).results.length === 6, everyOut)
     const cursorMcp = JSON.parse(readFileSync(join(REPO, '.cursor', 'mcp.json'), 'utf-8'))
     const cursorMdc = readFileSync(join(REPO, '.cursor', 'rules', 'memledger.mdc'), 'utf-8')
     check('Cursor .cursor/mcp.json & .mdc frontmatter valid', Boolean(cursorMcp.mcpServers.memledger) && cursorMdc.includes('alwaysApply: true') && cursorMdc.includes('BEGIN DSH-MEMLEDGER-RULES'))
@@ -226,6 +226,31 @@ async function main() {
     const geminiCfg = JSON.parse(readFileSync(join(REPO, '.gemini', 'settings.json'), 'utf-8'))
     const geminiMd = readFileSync(join(REPO, 'GEMINI.md'), 'utf-8')
     check('Gemini CLI .gemini/settings.json & GEMINI.md created', Boolean(geminiCfg.mcpServers.memledger) && geminiMd.includes('BEGIN DSH-MEMLEDGER-RULES'))
+    const wbMcp = JSON.parse(readFileSync(join(REPO, '.workbuddy', 'mcp.json'), 'utf-8'))
+    const wbSettings = JSON.parse(readFileSync(join(REPO, '.workbuddy', 'settings.json'), 'utf-8'))
+    const wbSkill = readFileSync(join(REPO, '.workbuddy', 'skills', 'memledger', 'SKILL.md'), 'utf-8')
+    check(
+      'WorkBuddy .workbuddy/mcp.json, settings hooks (PostToolUse/Failure) & SKILL.md created',
+      Boolean(wbMcp.mcpServers.memledger?.args?.includes('--platform=workbuddy')) &&
+        wbSettings.hooks.PostToolUse.some((h) => h.hooks?.[0]?.command?.includes('--platform=workbuddy')) &&
+        wbSettings.hooks.PostToolUseFailure.some((h) => h.hooks?.[0]?.command?.includes('--platform=workbuddy')) &&
+        wbSkill.includes('name: memledger'),
+    )
+
+    const wbUserRule = join(LAB, 'wb-user', 'rules', 'memledger.md')
+    const wbUserRes = configureWorkBuddy({
+      root: REPO,
+      scope: 'user',
+      mode: 'core',
+      mcpConfigPath: join(LAB, 'wb-user', 'mcp.json'),
+      settingsPath: join(LAB, 'wb-user', 'settings.json'),
+      skillPath: join(LAB, 'wb-user', 'skills', 'memledger', 'SKILL.md'),
+      rulesPath: wbUserRule,
+    })
+    check(
+      'WorkBuddy user-scope configures rules/memledger.md and trustNote cleanly',
+      wbUserRes.ok === true && existsSync(wbUserRule) && wbUserRes.trustNote.includes('Trust'),
+    )
 
     const statusAll = inspectPlatformStatus({
       root: REPO,
@@ -236,13 +261,18 @@ async function main() {
       windsurfUserConfigPath: join(LAB, 'none-windsurf.json'),
       openCodeUserConfigPath: join(LAB, 'none-opencode.json'),
       geminiUserConfigPath: join(LAB, 'none-gemini.json'),
+      workbuddyUserMcpPath: join(LAB, 'none-wb.json'),
+      workbuddyUserSettingsPath: join(LAB, 'none-wb-settings.json'),
+      workbuddyUserSkillPath: join(LAB, 'none-wb-skill.md'),
+      workbuddyUserRulesPath: join(LAB, 'none-wb-rules.md'),
     })
-    check('inspectPlatformStatus detects Cursor/Windsurf/Cline/OpenCode/Gemini readiness',
+    check('inspectPlatformStatus detects Cursor/Windsurf/Cline/OpenCode/Gemini/WorkBuddy readiness',
       statusAll.cursor.projectMcp && statusAll.cursor.projectRules &&
       statusAll.windsurf.projectMcp && statusAll.windsurf.projectRules &&
       statusAll.cline.projectMcp && statusAll.cline.projectRules &&
       statusAll.opencode.projectMcp && statusAll.opencode.projectRules &&
-      statusAll.gemini.projectMcp && statusAll.gemini.projectRules)
+      statusAll.gemini.projectMcp && statusAll.gemini.projectRules &&
+      statusAll.workbuddy.projectMcp && statusAll.workbuddy.projectHook && statusAll.workbuddy.projectSkill && statusAll.workbuddy.projectRules)
 
     console.log('2c. Native Claude Code & Codex Plugin Marketplace Manifests:')
     const claudePlugin = JSON.parse(readFileSync(join(ROOT, '.claude-plugin', 'plugin.json'), 'utf-8'))
