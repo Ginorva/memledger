@@ -11,15 +11,35 @@
 
 ---
 
-## 🎯 What It Solves
+## Tired of your AI reverting last week's fix?
 
-Long-running AI coding workflows suffer from two recurring losses: **blind full-repo scanning on every fresh session** and **forgetting past rejections or silently reverting prior fixes**. MemLedger addresses both:
+Don't take "Recall 100%" or estimated token savings on faith. Run one read-only command in any Git repo (30 seconds, zero writes, zero dependencies):
 
-- **Spatial Repo Map**: Extracts AST export signatures into a compact skeleton map so agents locate module boundaries without scanning giant files.
-- **Symbol-Level Change Ledger**: Indexes decisions by `file::symbol` anchors, checking for duplicate repairs, shelved approaches, and rollback risks before edits happen.
-- **Failure-to-Recall & Contract Checks**: Surfaces matching historical pitfalls when a tool fails and verifies landed logic with declarative executable checks.
-- **Zero-Human Automation & Security Vaults (v0.5.0)**: Machine-verified sidecar receipts, deterministic self-healing patrol (`patrol`), isolated read-only subagent adversarial review (`review --subagent`, configurable for uncovered high-risk entries only), outcome-driven online ML + shadow arm auto-eval (`eval`), plus external Vault storage, `.gitignore` / `.git/info/exclude` hygiene templates, private-network/cloud secret redaction, AES-256-GCM encrypted backup/restore, and **WorkBuddy** integration.
-- **Core Hardening & Minimalism (v0.4.0+)**: Supports DSH `0.3.0-rc.1` and MCP `2026-07-28`, write-ahead `pending` receipts, secret redaction & retrospective scanning, scope confinement, sidecar chain replay, citation-verified adoption, TIMR interface mismatch diagnostics, and a Freehand-style `descriptive` zero-workflow rule variant.
+```bash
+npx dsh-memledger autopsy
+```
+
+It reads **your own git history** and surfaces the 3 places most likely to break again: repeatedly patched hotspot files, past `revert` / `hotfix` regressions, and high-churn files missing nearby tests.
+
+Once enabled, MemLedger proves its value with **auditable incident receipts** (`npx dsh-memledger receipts`) instead of vanity scores:
+
+```text
+🧾 Last 7 days incident receipt: 4 real interceptions (rollback-guard 2 / failure-recall 1 / contract-catch 1 / duplicate-block 0)
+  - [rollback-guard] CL-20261214-155 · lib/ledger-manager.js — matched repeated-repair
+  - [failure-recall] CL-20261222-173 · lib/atomic-write.js — surfaced EPERM stale-lock fix
+  - [contract-catch] C-057 · mem-ledger — exit code 1 (expected 0)
+```
+
+<details>
+<summary>Full capabilities & architecture (v0.6.x)</summary>
+
+- **Spatial Repo Map**: Compact AST export signatures so fresh sessions stop blind full-repo scans.
+- **Symbol-Level Change Ledger**: `file::symbol` decision index checking duplicate fixes, anchor drift, and rollback risks before edits.
+- **Failure-to-Recall & Contract Suites**: Surfaces historical fixes on tool failures; reports `routing / adherence / scope` sub-scores and effective constraint count.
+- **v0.6.0 Hardening**: Atomic writes + Windows `EPERM` lock hardening, win32 path-case identity, local calendar day & code-point truncation, read-side encoding normalization, true `asOf` temporal filtering, bidirectional supersession, real `git commit`/branch capture, kernel `scope-fence`, loopback route guards, unified managed-block boundary, two-phase idempotency, 14-day reversible retirement, append-only approval log, post-compaction re-anchoring & live-lock guard.
+- **v0.5.0 / v0.4.0 Foundation**: Machine-verified sidecars, `patrol`, `review --subagent`, online ML + shadow arm `eval`, external Vaults, secret redaction/rescan, AES-256-GCM export, MCP `2026-07-28`, DSH `0.3.x`, and **WorkBuddy** bundles.
+
+</details>
 
 ---
 
