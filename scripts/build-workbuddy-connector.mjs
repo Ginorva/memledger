@@ -1,13 +1,15 @@
-// build-workbuddy-connector.mjs — Build a WorkBuddy Connector Marketplace bundle
+// build-workbuddy-connector.mjs — Build a self-contained WorkBuddy Connector Marketplace bundle
 // conforming to https://open.workbuddy.cn/docs/connector:
 //   - connector-meta.json (MCP + Skill, no OAuth required, minWorkbuddyVersion >= 5.0.0)
-//   - mcp.json            (stdio MCP via npx dsh-memledger + managed Node >= 20 runtime)
+//   - mcp.json            (self-contained stdio MCP via bundled runners/memledger-mcp.js + managed Node >= 20)
+//   - runners/memledger-mcp.js, lib/, locale/, package.json
 //   - icon.svg
 //   - skills/memledger/SKILL.md
 
-import { cpSync, existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
+import { cpSync, existsSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { dirname, join, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
+import { deflateRawSync } from 'node:zlib'
 
 const DEFAULT_PKG_ROOT = dirname(dirname(fileURLToPath(import.meta.url)))
 
@@ -42,8 +44,20 @@ export function validateWorkBuddyConnectorDir(connectorDir) {
       problems.push(`mcp.json must declare exactly 1 server (got ${servers.length})`)
     } else {
       const srv = mcp.mcpServers[servers[0]]
-      if (srv.type !== 'stdio' || srv.command !== 'npx') {
-        problems.push('mcp.json server must use stdio npx launcher')
+      if (srv.type !== 'stdio') {
+        problems.push('mcp.json server must use stdio transport')
+      } else if (srv.command === 'node') {
+        const entry = Array.isArray(srv.args) ? srv.args[0] : ''
+        if (!entry || !existsSync(join(connectorDir, entry))) {
+          problems.push(`mcp.json bundled node entry missing: ${entry || '(empty)'}`)
+        }
+      } else if (srv.command === 'npx') {
+        const pkgArg = (Array.isArray(srv.args) ? srv.args : []).find((a) => typeof a === 'string' && !a.startsWith('-'))
+        if (!pkgArg || !/@\d+\.\d+\.\d+/.test(pkgArg)) {
+          problems.push(`mcp.json npx target must pin exact @version (got ${pkgArg || 'none'})`)
+        }
+      } else {
+        problems.push(`mcp.json unsupported command: ${srv.command}`)
       }
       if (!srv.runtime || srv.runtime.type !== 'node') {
         problems.push('mcp.json server should declare managed Node runtime')
@@ -93,8 +107,8 @@ export function buildWorkBuddyConnector(outDir, options = {}) {
     mcpServers: {
       memledger: {
         type: 'stdio',
-        command: 'npx',
-        args: ['-y', `--package=${pkg.name || 'dsh-memledger'}`, 'memledger-mcp', '--platform=workbuddy', '--mode=core'],
+        command: 'node',
+        args: ['runners/memledger-mcp.js', '--platform=workbuddy', '--mode=core'],
         timeout: 30000,
         runtime: {
           type: 'node',
@@ -104,6 +118,27 @@ export function buildWorkBuddyConnector(outDir, options = {}) {
     },
   }
   writeFileSync(join(destDir, 'mcp.json'), JSON.stringify(mcpJson, null, 2) + '\n', 'utf-8')
+
+  for (const rel of ['lib', 'locale']) {
+    const src = join(srcRoot, rel)
+    if (existsSync(src)) {
+      cpSync(src, join(destDir, rel), { recursive: true })
+    }
+  }
+  const mcpBinSrc = join(srcRoot, 'bin', 'memledger-mcp.js')
+  if (existsSync(mcpBinSrc)) {
+    const runnerDst = join(destDir, 'runners', 'memledger-mcp.js')
+    mkdirSync(dirname(runnerDst), { recursive: true })
+    cpSync(mcpBinSrc, runnerDst)
+  }
+  const minimalPkg = {
+    name: pkg.name || 'dsh-memledger',
+    version: pkg.version || '0.5.1',
+    type: 'module',
+    license: pkg.license || 'MIT',
+    engines: pkg.engines || { node: '>=20' },
+  }
+  writeFileSync(join(destDir, 'package.json'), JSON.stringify(minimalPkg, null, 2) + '\n', 'utf-8')
 
   const iconSrc = join(srcRoot, 'icon.svg')
   if (existsSync(iconSrc)) {
@@ -166,11 +201,112 @@ export function buildWorkBuddySkill(outDir, options = {}) {
   }
 }
 
+function crc32(buf) {
+  let c = 0xffffffff
+  for (let i = 0; i < buf.length; i++) {
+    c ^= buf[i]
+    for (let k = 0; k < 8; k++) {
+      c = (c & 1) ? (0xedb88320 ^ (c >>> 1)) : (c >>> 1)
+    }
+  }
+  return (c ^ 0xffffffff) >>> 0
+}
+
+function collectFiles(dir, prefix = '') {
+  const items = []
+  for (const entry of readdirSync(dir, { withFileTypes: true }).sort((a, b) => a.name.localeCompare(b.name))) {
+    const full = join(dir, entry.name)
+    const rel = prefix ? `${prefix}/${entry.name}` : entry.name
+    if (entry.isDirectory()) {
+      items.push(...collectFiles(full, rel))
+    } else if (entry.isFile()) {
+      items.push({ full, rel })
+    }
+  }
+  return items
+}
+
+export function createZipFromDir(sourceDir, zipFilePath, rootPrefix = '') {
+  const files = collectFiles(sourceDir, rootPrefix.replace(/^\/+|\/+$/g, ''))
+  const localParts = []
+  const centralParts = []
+  let offset = 0
+
+  for (const { full, rel } of files) {
+    const nameBuf = Buffer.from(rel, 'utf-8')
+    const raw = readFileSync(full)
+    const compressed = deflateRawSync(raw)
+    const sum = crc32(raw)
+
+    const local = Buffer.alloc(30)
+    local.writeUInt32LE(0x04034b50, 0)
+    local.writeUInt16LE(20, 4)
+    local.writeUInt16LE(0x0800, 6)
+    local.writeUInt16LE(8, 8)
+    local.writeUInt16LE(0, 10)
+    local.writeUInt16LE(0x5821, 12)
+    local.writeUInt32LE(sum, 14)
+    local.writeUInt32LE(compressed.length, 18)
+    local.writeUInt32LE(raw.length, 22)
+    local.writeUInt16LE(nameBuf.length, 26)
+    local.writeUInt16LE(0, 28)
+
+    localParts.push(local, nameBuf, compressed)
+
+    const central = Buffer.alloc(46)
+    central.writeUInt32LE(0x02014b50, 0)
+    central.writeUInt16LE(0x031e, 4)
+    central.writeUInt16LE(20, 6)
+    central.writeUInt16LE(0x0800, 8)
+    central.writeUInt16LE(8, 10)
+    central.writeUInt16LE(0, 12)
+    central.writeUInt16LE(0x5821, 14)
+    central.writeUInt32LE(sum, 16)
+    central.writeUInt32LE(compressed.length, 20)
+    central.writeUInt32LE(raw.length, 24)
+    central.writeUInt16LE(nameBuf.length, 28)
+    central.writeUInt16LE(0, 30)
+    central.writeUInt16LE(0, 32)
+    central.writeUInt16LE(0, 34)
+    central.writeUInt16LE(0, 36)
+    central.writeUInt32LE((0o100644 << 16) >>> 0, 38)
+    central.writeUInt32LE(offset, 42)
+
+    centralParts.push(central, nameBuf)
+    offset += local.length + nameBuf.length + compressed.length
+  }
+
+  const centralBuf = Buffer.concat(centralParts)
+  const eocd = Buffer.alloc(22)
+  eocd.writeUInt32LE(0x06054b50, 0)
+  eocd.writeUInt16LE(0, 4)
+  eocd.writeUInt16LE(0, 6)
+  eocd.writeUInt16LE(files.length, 8)
+  eocd.writeUInt16LE(files.length, 10)
+  eocd.writeUInt32LE(centralBuf.length, 12)
+  eocd.writeUInt32LE(offset, 16)
+  eocd.writeUInt16LE(0, 20)
+
+  mkdirSync(dirname(zipFilePath), { recursive: true })
+  writeFileSync(zipFilePath, Buffer.concat([...localParts, centralBuf, eocd]))
+  return zipFilePath
+}
+
 if (process.argv[1] && resolve(fileURLToPath(import.meta.url)) === resolve(process.argv[1])) {
   const outIdx = process.argv.indexOf('--out')
   const outArg = outIdx >= 0 && process.argv[outIdx + 1] ? process.argv[outIdx + 1] : undefined
   const skillOnly = process.argv.includes('--skill-only')
+  const withZip = process.argv.includes('--zip')
   const res = skillOnly ? buildWorkBuddySkill(outArg) : buildWorkBuddyConnector(outArg)
+  if (withZip && res.ok) {
+    const pkg = JSON.parse(readFileSync(join(DEFAULT_PKG_ROOT, 'package.json'), 'utf-8'))
+    const ver = pkg.version || '0.5.1'
+    const zipPath = skillOnly
+      ? join(DEFAULT_PKG_ROOT, 'dist', `memledger-skill-${ver}.zip`)
+      : join(DEFAULT_PKG_ROOT, 'dist', `memledger-connector-${ver}.zip`)
+    createZipFromDir(res.outDir, zipPath, skillOnly ? '' : 'memledger')
+    res.zipPath = zipPath
+  }
   console.log(JSON.stringify(res, null, 2))
   if (!res.ok) process.exit(1)
 }

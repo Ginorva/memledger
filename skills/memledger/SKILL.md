@@ -1,20 +1,20 @@
 ---
 name: memledger
-display_name: MemLedger 记忆台账
-display_name_en: MemLedger
-description: Spatial repo map + temporal change ledger workflow for verifying prior decisions, avoiding regressions/reverts, and recording rationale with symbol-level anchors (`file::symbol`). Use before modifying unfamiliar or previously touched files and after landing significant fixes/decisions.
-description_zh: 空间代码骨架地图与符号级变更台账：改前查重防倒车、失败自动召回、独立对抗复核与可执行契约验证。
-description_en: Spatial repo map and symbol-level change ledger for pre-edit checks, failure recall, adversarial review, and contract verification.
-version: 0.5.1
-author: Ginorva
+display_name: "MemLedger 记忆台账"
+display_name_en: "MemLedger"
+description: "Spatial repo map + temporal change ledger workflow for verifying prior decisions, avoiding regressions/reverts, and recording rationale with symbol-level anchors (`file::symbol`). Use before modifying unfamiliar or previously touched files and after landing significant fixes/decisions."
+description_zh: "空间代码骨架地图与符号级变更台账：改前查重防倒车、失败自动召回、独立对抗复核与可执行契约验证。"
+description_en: "Spatial repo map and symbol-level change ledger for pre-edit checks, failure recall, adversarial review, and contract verification."
+version: "0.5.1"
+author: "Ginorva"
 examples_zh:
-  - 修改 src/auth.js 前，先用 MemLedger 检查历史决策和防倒车记录
-  - 生成当前仓库的代码骨架地图，定位核心模块和导出符号
-  - 把这次缓存并发修复及报错信号记入 MemLedger 台账
+  - "修改 src/auth.js 前，先用 MemLedger 检查历史决策和防倒车记录"
+  - "生成当前仓库的代码骨架地图，定位核心模块和导出符号"
+  - "把这次缓存并发修复及报错信号记入 MemLedger 台账"
 examples_en:
-  - Check MemLedger history and rollback risks before editing src/auth.js
-  - Generate a compact AST skeleton map of this repository
-  - Record this bug fix and its error signals into the MemLedger change ledger
+  - "Check MemLedger history and rollback risks before editing src/auth.js"
+  - "Generate a compact AST skeleton map of this repository"
+  - "Record this bug fix and its error signals into the MemLedger change ledger"
 ---
 
 # MemLedger — Spatial Repo Map & Temporal Change Ledger
