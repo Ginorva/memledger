@@ -43,6 +43,20 @@ Once enabled, MemLedger proves its value with **auditable incident receipts** (`
 
 ---
 
+## 👀 Screenshots & CLI Preview
+
+> Rendered directly from the plugin's real DSH client view (`lib/client.js`) and CLI output format using sanitized sample data. The DSH Web UI is currently in Chinese.
+
+![MemLedger DSH view: Spatial Repo Map & Temporal Change Ledger](docs/assets/skeleton-and-ledger.png)
+
+| Effectiveness Overview (Score Ring · SNR · Ranking Model) | Contract Suites (Weight-5 Regression Guards · Drift & Debt) |
+| :---: | :---: |
+| ![MemLedger Effectiveness Overview](docs/assets/dashboard.png) | ![MemLedger Contract Suites](docs/assets/contract-suites.png) |
+
+![MemLedger CLI autopsy and incident receipts](docs/assets/cli-autopsy-receipts-en.png)
+
+---
+
 ## 🚀 Install by Platform
 
 > Requirement: **Node.js >= 20**. Pick the setup matching your tool — all platforms read and write the same repository-local ledger.

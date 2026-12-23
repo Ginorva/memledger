@@ -1,7 +1,7 @@
 {
   "meta": {
     "title": "变更台账 (MemLedger)",
-    "description": "空间地图与时间台账双闭环工程记忆插件（同时支持 DSH、Claude Code、Codex 及 MCP 客户端）。内置八个原子工具（ledger_map、ledger_check、ledger_add、ledger_search、ledger_verify、ledger_requirement、ledger_suite、ledger_bootstrap），支持改前符号级防回滚预检、失败自动召回与可执行契约验证，并在 DSH 客户端扩展视图中提供只读看板（效能、骨架与台账、契约跑分）。",
+    "description": "面向 AI 编程的空间代码地图 + 时间变更台账双闭环工程记忆插件（支持 DSH、Claude Code、Codex、WorkBuddy、Cursor 等）。提供 8 个原子工具（ledger_map、ledger_check、ledger_add、ledger_search、ledger_verify、ledger_requirement、ledger_suite、ledger_bootstrap），支持改前符号级防回滚预检、失败自动召回、可执行契约验证、仓外 Vault 隔离与脱敏加密导出，并内置 `npx dsh-memledger autopsy`（30 秒只读仓库体检）与 `receipts`（可复核拦截账单）。在 DSH 会话视图中提供只读「台账与地图」看板（效能总览、骨架与台账、契约跑分）。",
     "detail": "docs/DETAIL.zh.md"
   }
 }

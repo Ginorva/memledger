@@ -43,6 +43,20 @@ npx dsh-memledger autopsy
 
 ---
 
+## 👀 界面与终端预览
+
+> 以下 DSH 视图由插件真实前端代码（`lib/client.js`）以脱敏示例数据离线渲染，终端图与 `lib/autopsy.js` / `lib/incidents.js` 输出格式保持一致。
+
+![MemLedger DSH 看板：骨架与台账双栏视图](docs/assets/skeleton-and-ledger.png)
+
+| 效能总览（评分环 · 实证信噪比 · 排序模型） | 契约跑分（权重 5 防踩坑用例 · 漂移与回归债务） |
+| :---: | :---: |
+| ![MemLedger 效能总览仪表盘](docs/assets/dashboard.png) | ![MemLedger 契约跑分面板](docs/assets/contract-suites.png) |
+
+![MemLedger 终端体检与抓现行账单（autopsy / receipts）](docs/assets/cli-autopsy-receipts.png)
+
+---
+
 ## 🚀 分平台安装指南
 
 > 环境要求：**Node.js >= 20**。各平台按自身原生机制接入，均共享同一套项目本地台账。
@@ -98,7 +112,7 @@ npx dsh-memledger init --target codex --scope user
 在 DSH 客户端的**插件市场**中搜索 `dsh-memledger` 一键安装即可。
 
 安装后除自动注册 Agent 工具、失败自动召回与按需规则外，还会在 DSH 客户端扩展视图中提供只读看板（入口名称为「台账与地图」，随 DSH 界面扩展机制自动挂载）：
-- **📊 效能**：工具调用、决策沉淀与风险拦截统计；
+- **📊 效能总览**：工具调用、决策沉淀、实证信噪比、排序模型与风险拦截统计；
 - **🗺 骨架与台账**：代码文件/导出签名浏览与决策历史检索；
 - **🧪 契约跑分**：验收用例、历史分数趋势与覆盖情况（仅展示，不触发命令执行）。
 

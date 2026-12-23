@@ -1,81 +1,151 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="640" height="300" viewBox="0 0 640 300">
   <defs>
-    <linearGradient id="bg" x1="0" y1="0" x2="640" y2="300" gradientUnits="userSpaceOnUse">
-      <stop offset="0%" stop-color="#1a1a2e"/>
-      <stop offset="100%" stop-color="#16213e"/>
+    <linearGradient id="ml-prev-bg" x1="0" y1="0" x2="640" y2="300" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#111521"/>
+      <stop offset="55%" stop-color="#141a2a"/>
+      <stop offset="100%" stop-color="#0f1726"/>
     </linearGradient>
+    <radialGradient id="ml-prev-glow-a" cx="0.16" cy="0.08" r="0.65">
+      <stop offset="0%" stop-color="#6d8cff" stop-opacity="0.22"/>
+      <stop offset="100%" stop-color="#6d8cff" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="ml-prev-glow-b" cx="0.88" cy="0.92" r="0.55">
+      <stop offset="0%" stop-color="#86efac" stop-opacity="0.14"/>
+      <stop offset="100%" stop-color="#86efac" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="ml-prev-ring" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#86efac"/>
+      <stop offset="100%" stop-color="#6d8cff"/>
+    </linearGradient>
+    <clipPath id="ml-prev-clip">
+      <rect x="0" y="0" width="640" height="300" rx="14"/>
+    </clipPath>
   </defs>
 
-  <!-- background -->
-  <rect width="640" height="300" rx="12" fill="url(#bg)"/>
+  <g clip-path="url(#ml-prev-clip)">
+    <!-- Canvas background (legible on both light and dark host themes) -->
+    <rect width="640" height="300" fill="url(#ml-prev-bg)"/>
+    <rect width="640" height="300" fill="url(#ml-prev-glow-a)"/>
+    <rect width="640" height="300" fill="url(#ml-prev-glow-b)"/>
 
-  <!-- left panel: Repo Map skeleton -->
-  <rect x="32" y="40" width="260" height="220" rx="8" fill="none" stroke="#334155" stroke-width="1"/>
-  <rect x="32" y="40" width="260" height="30" rx="8" fill="#1e293b"/>
-  <rect x="32" y="69" width="260" height="1" fill="#334155"/>
-  <!-- panel header -->
-  <circle cx="48" cy="55" r="4" fill="#89b4fa"/>
-  <!-- title: code skeleton -->
-  <rect x="58" y="50" width="80" height="10" rx="3" fill="#89b4fa" opacity="0.8"/>
+    <!-- Window chrome -->
+    <rect x="32" y="24" width="576" height="252" rx="11" fill="#141824" stroke="#334155" stroke-width="1"/>
+    <path d="M32 35a11 11 0 0 1 11 -11h554a11 11 0 0 1 11 11v17h-576z" fill="#1a2030"/>
+    <line x1="32" y1="52" x2="608" y2="52" stroke="#2a3347" stroke-width="1"/>
 
-  <!-- file rows -->
-  <rect x="44" y="82" width="6" height="6" rx="1" fill="#a6e3a1" opacity="0.7"/>
-  <rect x="56" y="82" width="120" height="7" rx="2" fill="#475569"/>
-  <rect x="184" y="82" width="30" height="7" rx="2" fill="#334155"/>
+    <!-- Window traffic lights -->
+    <circle cx="48" cy="38" r="3.5" fill="#ff5f57"/>
+    <circle cx="60" cy="38" r="3.5" fill="#febc2e"/>
+    <circle cx="72" cy="38" r="3.5" fill="#28c840"/>
 
-  <rect x="44" y="100" width="6" height="6" rx="1" fill="#a6e3a1" opacity="0.7"/>
-  <rect x="56" y="100" width="95" height="7" rx="2" fill="#475569"/>
-  <rect x="160" y="100" width="30" height="7" rx="2" fill="#334155"/>
+    <!-- Top view switcher pills -->
+    <rect x="92" y="30" width="40" height="16" rx="5" fill="#242c40"/>
+    <rect x="136" y="30" width="64" height="16" rx="5" fill="#6d8cff" fill-opacity="0.22" stroke="#6d8cff" stroke-opacity="0.45" stroke-width="0.8"/>
+    <rect x="145" y="36" width="46" height="4" rx="2" fill="#cdd9ff"/>
 
-  <rect x="60" y="116" width="2" height="30" fill="#89b4fa" opacity="0.3"/>
-  <rect x="70" y="118" width="150" height="6" rx="2" fill="#64748b" opacity="0.6"/>
-  <rect x="70" y="130" width="130" height="6" rx="2" fill="#64748b" opacity="0.6"/>
-  <rect x="70" y="142" width="140" height="6" rx="2" fill="#64748b" opacity="0.6"/>
+    <!-- Top-right version pill -->
+    <rect x="526" y="30" width="68" height="16" rx="8" fill="#1f2738" stroke="#334155" stroke-width="0.8"/>
+    <rect x="537" y="36" width="46" height="4" rx="2" fill="#94a3b8"/>
 
-  <rect x="44" y="160" width="6" height="6" rx="1" fill="#a6e3a1" opacity="0.7"/>
-  <rect x="56" y="160" width="110" height="7" rx="2" fill="#475569"/>
+    <!-- Left column: Spatial Repo Map (AST skeleton) -->
+    <rect x="46" y="66" width="214" height="196" rx="8" fill="#171c29" stroke="#2a3347" stroke-width="1"/>
+    <path d="M46 74a8 8 0 0 1 8 -8h198a8 8 0 0 1 8 8v18h-214z" fill="#1d2436"/>
+    <line x1="46" y1="92" x2="260" y2="92" stroke="#2a3347" stroke-width="1"/>
+    <circle cx="60" cy="79" r="4" fill="#6d8cff"/>
+    <rect x="70" y="75" width="76" height="8" rx="2.5" fill="#93c5fd" fill-opacity="0.85"/>
+    <rect x="206" y="74" width="42" height="10" rx="5" fill="#2a3347"/>
 
-  <rect x="44" y="178" width="6" height="6" rx="1" fill="#a6e3a1" opacity="0.7"/>
-  <rect x="56" y="178" width="140" height="7" rx="2" fill="#475569"/>
-  <rect x="204" y="178" width="30" height="7" rx="2" fill="#334155"/>
+    <!-- Expanded file card 1 -->
+    <rect x="56" y="102" width="194" height="62" rx="6" fill="#1d2333" stroke="#6d8cff" stroke-opacity="0.42" stroke-width="0.9"/>
+    <polygon points="65,112 71,115 65,118" fill="#6d8cff"/>
+    <rect x="76" y="111" width="98" height="7" rx="2" fill="#e2e8f0" fill-opacity="0.88"/>
+    <rect x="210" y="111" width="30" height="6" rx="2" fill="#64748b"/>
+    <line x1="66" y1="125" x2="240" y2="125" stroke="#2d374e" stroke-width="0.8" stroke-dasharray="2 2"/>
+    <rect x="68" y="131" width="2" height="25" rx="1" fill="#6d8cff" fill-opacity="0.5"/>
+    <rect x="76" y="132" width="134" height="5" rx="1.5" fill="#93c5fd" fill-opacity="0.65"/>
+    <rect x="76" y="142" width="112" height="5" rx="1.5" fill="#94a3b8" fill-opacity="0.6"/>
+    <rect x="76" y="152" width="124" height="5" rx="1.5" fill="#94a3b8" fill-opacity="0.5"/>
 
-  <rect x="44" y="196" width="6" height="6" rx="1" fill="#a6e3a1" opacity="0.7"/>
-  <rect x="56" y="196" width="100" height="7" rx="2" fill="#475569"/>
+    <!-- Expanded file card 2 -->
+    <rect x="56" y="172" width="194" height="44" rx="6" fill="#1b2130" stroke="#2f3a52" stroke-width="0.8"/>
+    <polygon points="65,182 71,185 65,188" fill="#6d8cff"/>
+    <rect x="76" y="181" width="114" height="7" rx="2" fill="#cbd5e1" fill-opacity="0.85"/>
+    <rect x="210" y="181" width="30" height="6" rx="2" fill="#64748b"/>
+    <rect x="68" y="195" width="2" height="14" rx="1" fill="#86efac" fill-opacity="0.5"/>
+    <rect x="76" y="196" width="126" height="5" rx="1.5" fill="#94a3b8" fill-opacity="0.6"/>
+    <rect x="76" y="205" width="96" height="5" rx="1.5" fill="#94a3b8" fill-opacity="0.45"/>
 
-  <!-- right panel: Change Ledger -->
-  <rect x="308" y="40" width="300" height="220" rx="8" fill="none" stroke="#334155" stroke-width="1"/>
-  <rect x="308" y="40" width="300" height="30" rx="8" fill="#1e293b"/>
-  <rect x="308" y="69" width="300" height="1" fill="#334155"/>
-  <!-- panel header -->
-  <circle cx="324" cy="55" r="4" fill="#f38ba8"/>
-  <rect x="334" y="50" width="90" height="10" rx="3" fill="#f38ba8" opacity="0.8"/>
+    <!-- Collapsed file row -->
+    <rect x="56" y="224" width="194" height="26" rx="6" fill="#171d2b" stroke="#283247" stroke-width="0.8"/>
+    <polygon points="66,233 70,237 66,241" fill="#64748b"/>
+    <rect x="76" y="233" width="84" height="7" rx="2" fill="#94a3b8" fill-opacity="0.72"/>
+    <rect x="210" y="234" width="30" height="5" rx="2" fill="#475569"/>
 
-  <!-- entry cards -->
-  <!-- card 1: landed -->
-  <rect x="320" y="80" width="276" height="48" rx="6" fill="#1e293b" stroke="#334155" stroke-width="0.8"/>
-  <rect x="332" y="90" width="48" height="14" rx="4" fill="#a6e3a1" opacity="0.15"/>
-  <rect x="338" y="93" width="36" height="8" rx="2" fill="#a6e3a1" opacity="0.8"/>
-  <rect x="386" y="92" width="140" height="8" rx="2" fill="#94a3b8"/>
-  <rect x="332" y="110" width="200" height="6" rx="2" fill="#475569" opacity="0.6"/>
+    <!-- Center brand anchor bridge (symbol-level graph) -->
+    <path d="M260 132 C276 132, 274 114, 290 114" fill="none" stroke="#86efac" stroke-opacity="0.6" stroke-width="1.3"/>
+    <path d="M260 194 C276 194, 274 166, 290 166" fill="none" stroke="#fca5a5" stroke-opacity="0.6" stroke-width="1.3"/>
+    <path d="M260 237 C276 237, 274 220, 290 220" fill="none" stroke="#fde68a" stroke-opacity="0.55" stroke-width="1.3"/>
+    <circle cx="260" cy="132" r="3" fill="#86efac"/>
+    <circle cx="260" cy="194" r="3" fill="#fca5a5"/>
+    <circle cx="260" cy="237" r="3" fill="#fde68a"/>
+    <circle cx="290" cy="114" r="3" fill="#86efac"/>
+    <circle cx="290" cy="166" r="3" fill="#fca5a5"/>
+    <circle cx="290" cy="220" r="3" fill="#fde68a"/>
 
-  <!-- card 2: rollback risk -->
-  <rect x="320" y="136" width="276" height="48" rx="6" fill="#1e293b" stroke="#f38ba8" stroke-width="0.8" opacity="0.8"/>
-  <rect x="332" y="146" width="48" height="14" rx="4" fill="#f38ba8" opacity="0.15"/>
-  <rect x="338" y="149" width="36" height="8" rx="2" fill="#f38ba8" opacity="0.8"/>
-  <rect x="386" y="148" width="160" height="8" rx="2" fill="#94a3b8"/>
-  <rect x="332" y="166" width="180" height="6" rx="2" fill="#475569" opacity="0.6"/>
+    <!-- Right top: Effectiveness score ring + KPI + contract sparkline -->
+    <rect x="290" y="66" width="304" height="68" rx="8" fill="#171c29" stroke="#2a3347" stroke-width="1"/>
+    <!-- Score ring (86%) -->
+    <circle cx="326" cy="100" r="21" fill="none" stroke="#273146" stroke-width="4.5"/>
+    <circle cx="326" cy="100" r="21" fill="none" stroke="url(#ml-prev-ring)" stroke-width="4.5" stroke-linecap="round" stroke-dasharray="113 132" transform="rotate(-90 326 100)"/>
+    <rect x="316" y="95" width="20" height="7" rx="2.5" fill="#86efac"/>
+    <rect x="319" y="105" width="14" height="3.5" rx="1.5" fill="#64748b"/>
 
-  <!-- card 3: shelved -->
-  <rect x="320" y="192" width="276" height="48" rx="6" fill="#1e293b" stroke="#334155" stroke-width="0.8"/>
-  <rect x="332" y="202" width="48" height="14" rx="4" fill="#fde68a" opacity="0.15"/>
-  <rect x="338" y="205" width="36" height="8" rx="2" fill="#fde68a" opacity="0.8"/>
-  <rect x="386" y="204" width="130" height="8" rx="2" fill="#94a3b8"/>
-  <rect x="332" y="222" width="220" height="6" rx="2" fill="#475569" opacity="0.6"/>
+    <!-- 3 mini KPI boxes -->
+    <rect x="360" y="79" width="54" height="42" rx="6" fill="#1d2436" stroke="#2e3952" stroke-width="0.8"/>
+    <rect x="374" y="88" width="26" height="10" rx="3" fill="#93c5fd"/>
+    <rect x="370" y="105" width="34" height="5" rx="2" fill="#64748b"/>
 
-  <!-- center connector: the triangle graph (brand motif) -->
-  <circle cx="296" cy="120" r="6" fill="#a6e3a1" opacity="0.5"/>
-  <circle cx="296" cy="180" r="6" fill="#89b4fa" opacity="0.5"/>
-  <circle cx="296" cy="150" r="6" fill="#f38ba8" opacity="0.5"/>
-  <line x1="296" y1="120" x2="296" y2="180" stroke="#cdd6f4" stroke-width="0.8" opacity="0.3"/>
-  <line x1="296" y1="120" x2="296" y2="150" stroke="#cdd6f4" stroke-width="0.8" opacity="0.3"/>
+    <rect x="422" y="79" width="54" height="42" rx="6" fill="#1d2436" stroke="#2e3952" stroke-width="0.8"/>
+    <rect x="438" y="88" width="22" height="10" rx="3" fill="#fca5a5"/>
+    <rect x="432" y="105" width="34" height="5" rx="2" fill="#64748b"/>
+
+    <!-- Contract suite mini sparkline card -->
+    <rect x="484" y="79" width="98" height="42" rx="6" fill="#1d2436" stroke="#2e3952" stroke-width="0.8"/>
+    <rect x="494" y="88" width="42" height="5" rx="2" fill="#c4b5fd" fill-opacity="0.85"/>
+    <rect x="552" y="86" width="20" height="8" rx="4" fill="#86efac" fill-opacity="0.2"/>
+    <rect x="556" y="88.5" width="12" height="3" rx="1.5" fill="#86efac"/>
+    <!-- Sparkline bars -->
+    <rect x="495" y="104" width="7" height="10" rx="2" fill="#6d8cff" fill-opacity="0.5"/>
+    <rect x="506" y="101" width="7" height="13" rx="2" fill="#6d8cff" fill-opacity="0.65"/>
+    <rect x="517" y="106" width="7" height="8" rx="2" fill="#fca5a5" fill-opacity="0.75"/>
+    <rect x="528" y="99" width="7" height="15" rx="2" fill="#6d8cff" fill-opacity="0.8"/>
+    <rect x="539" y="97" width="7" height="17" rx="2" fill="#86efac" fill-opacity="0.85"/>
+    <rect x="550" y="97" width="7" height="17" rx="2" fill="#86efac"/>
+    <rect x="561" y="97" width="7" height="17" rx="2" fill="#86efac"/>
+
+    <!-- Right bottom: Temporal Change Ledger cards -->
+    <rect x="290" y="144" width="304" height="118" rx="8" fill="#171c29" stroke="#2a3347" stroke-width="1"/>
+
+    <!-- Card 1: Rollback guard (alert) -->
+    <rect x="302" y="154" width="280" height="30" rx="6" fill="#1e2230" stroke="#fca5a5" stroke-opacity="0.5" stroke-width="0.9"/>
+    <rect x="311" y="162" width="42" height="14" rx="7" fill="#fca5a5" fill-opacity="0.16"/>
+    <rect x="319" y="166.5" width="26" height="5" rx="2" fill="#fca5a5"/>
+    <rect x="362" y="162" width="136" height="6" rx="2" fill="#e2e8f0" fill-opacity="0.88"/>
+    <rect x="362" y="172" width="176" height="4.5" rx="1.5" fill="#64748b" fill-opacity="0.8"/>
+
+    <!-- Card 2: Landed decision -->
+    <rect x="302" y="190" width="280" height="30" rx="6" fill="#1b2130" stroke="#2f3a52" stroke-width="0.8"/>
+    <rect x="311" y="198" width="42" height="14" rx="7" fill="#86efac" fill-opacity="0.16"/>
+    <rect x="319" y="202.5" width="26" height="5" rx="2" fill="#86efac"/>
+    <rect x="362" y="198" width="148" height="6" rx="2" fill="#cbd5e1" fill-opacity="0.86"/>
+    <rect x="362" y="208" width="154" height="4.5" rx="1.5" fill="#64748b" fill-opacity="0.72"/>
+
+    <!-- Card 3: Shelved veto -->
+    <rect x="302" y="226" width="280" height="26" rx="6" fill="#1b2130" stroke="#2f3a52" stroke-width="0.8"/>
+    <rect x="311" y="232" width="42" height="14" rx="7" fill="#fde68a" fill-opacity="0.16"/>
+    <rect x="319" y="236.5" width="26" height="5" rx="2" fill="#fde68a"/>
+    <rect x="362" y="236" width="128" height="6" rx="2" fill="#cbd5e1" fill-opacity="0.78"/>
+    <rect x="524" y="235" width="48" height="8" rx="4" fill="#c4b5fd" fill-opacity="0.18"/>
+    <rect x="532" y="237.5" width="32" height="3" rx="1.5" fill="#c4b5fd"/>
+  </g>
 </svg>

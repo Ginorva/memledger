@@ -1,7 +1,7 @@
 {
   "meta": {
     "title": "Change ledger (MemLedger)",
-    "description": "Spatial repo map + temporal change ledger for DSH, Claude Code, Codex, and MCP clients. Eight atomic tools (ledger_map, ledger_check, ledger_add, ledger_search, ledger_verify, ledger_requirement, ledger_suite, ledger_bootstrap) provide symbol-level pre-change rollback checks, failure-to-recall, and executable contract verification, plus a read-only cockpit view (Effectiveness, Skeleton & Ledger, Contract Scores) via DSH's client extension slot.",
+    "description": "Spatial repo map + temporal change ledger for AI coding across DSH, Claude Code, Codex, WorkBuddy, Cursor, and MCP clients. Includes eight atomic tools (ledger_map, ledger_check, ledger_add, ledger_search, ledger_verify, ledger_requirement, ledger_suite, ledger_bootstrap) with symbol-level pre-change rollback checks, failure-to-recall, executable contract suites, external Vault isolation, secret redaction/encryption, plus read-only `npx dsh-memledger autopsy` and auditable `receipts`. Mounts a read-only cockpit view (Effectiveness, Skeleton & Ledger, Contract Scores; UI currently in Chinese) in DSH's conversation view slot.",
     "detail": "docs/DETAIL.md"
   }
 }
