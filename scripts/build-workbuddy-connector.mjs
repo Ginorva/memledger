@@ -33,6 +33,14 @@ export function validateWorkBuddyConnectorDir(connectorDir) {
     if (!Array.isArray(meta.examples_zh) || meta.examples_zh.length === 0 || !Array.isArray(meta.examples_en) || meta.examples_en.length === 0) {
       problems.push('connector-meta.json requires non-empty examples_zh and examples_en')
     }
+    // auth_mode consistency (omitted = no auth required, valid per open.workbuddy.cn/docs/connector)
+    if (meta.auth_mode === 'server-side' && !meta.server_auth) {
+      problems.push('connector-meta.json auth_mode="server-side" requires server_auth')
+    } else if (meta.auth_mode === 'token' && !existsSync(join(connectorDir, 'token-schema.json'))) {
+      problems.push('connector-meta.json auth_mode="token" requires token-schema.json')
+    } else if (meta.auth_mode === undefined && meta.server_auth) {
+      problems.push('connector-meta.json must not include server_auth when auth_mode is omitted')
+    }
   }
 
   if (!existsSync(mcpPath)) {
@@ -67,6 +75,14 @@ export function validateWorkBuddyConnectorDir(connectorDir) {
 
   if (!existsSync(iconPath)) problems.push('missing icon.svg')
   if (!existsSync(skillPath)) problems.push('missing skills/memledger/SKILL.md')
+  // Guard against stale/partial lib copies breaking stdio startup
+  if (existsSync(join(connectorDir, 'runners', 'memledger-mcp.js'))) {
+    for (const rel of ['lib/mcp-server.js', 'lib/module-graph.js', 'lib/tools/map.js']) {
+      if (!existsSync(join(connectorDir, rel))) {
+        problems.push(`missing bundled runtime file: ${rel}`)
+      }
+    }
+  }
 
   return { ok: problems.length === 0, problems }
 }
@@ -133,7 +149,7 @@ export function buildWorkBuddyConnector(outDir, options = {}) {
   }
   const minimalPkg = {
     name: pkg.name || 'dsh-memledger',
-    version: pkg.version || '0.6.1',
+    version: pkg.version || '0.6.2',
     type: 'module',
     license: pkg.license || 'MIT',
     engines: pkg.engines || { node: '>=20' },
@@ -300,7 +316,7 @@ if (process.argv[1] && resolve(fileURLToPath(import.meta.url)) === resolve(proce
   const res = skillOnly ? buildWorkBuddySkill(outArg) : buildWorkBuddyConnector(outArg)
   if (withZip && res.ok) {
     const pkg = JSON.parse(readFileSync(join(DEFAULT_PKG_ROOT, 'package.json'), 'utf-8'))
-    const ver = pkg.version || '0.6.1'
+    const ver = pkg.version || '0.6.2'
     const zipPath = skillOnly
       ? join(DEFAULT_PKG_ROOT, 'dist', `memledger-skill-${ver}.zip`)
       : join(DEFAULT_PKG_ROOT, 'dist', `memledger-connector-${ver}.zip`)
