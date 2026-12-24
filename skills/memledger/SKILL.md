@@ -5,7 +5,7 @@ display_name_en: "MemLedger"
 description: "Spatial repo map + temporal change ledger workflow for verifying prior decisions, avoiding regressions/reverts, and recording rationale with symbol-level anchors (`file::symbol`). Use before modifying unfamiliar or previously touched files and after landing significant fixes/decisions."
 description_zh: "空间代码骨架地图与符号级变更台账：改前查重防倒车、失败自动召回、独立对抗复核与可执行契约验证。"
 description_en: "Spatial repo map and symbol-level change ledger for pre-edit checks, failure recall, adversarial review, and contract verification."
-version: "0.6.4"
+version: "0.6.5"
 author: "Ginorva"
 examples_zh:
   - "修改 src/auth.js 前，先用 MemLedger 检查历史决策和防倒车记录"

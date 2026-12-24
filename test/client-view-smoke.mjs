@@ -294,6 +294,16 @@ async function main() {
   const dashPanel = findByName(registered[0].Component({ sessionId: 's1' }), 'DashboardPanel')
   check('DashboardPanel is discoverable on default dashboard tab', dashPanel !== null)
   if (dashPanel !== null) {
+    const dashboardErrorTree = dashPanel.type({ stats: null, statsError: 'HTTP 404', entries: [] })
+    const dashboardErrorTexts = collectText(dashboardErrorTree)
+    check('stats error is shown instead of an infinite loading message',
+      dashboardErrorTexts.some((text) => text.includes('统计数据暂未连接')) &&
+        !dashboardErrorTexts.some((text) => text.includes('正在加载统计数据…')),
+      JSON.stringify(dashboardErrorTexts))
+    check('stats error detail is visible for reopening diagnostics',
+      dashboardErrorTexts.includes('HTTP 404'),
+      JSON.stringify(dashboardErrorTexts))
+
     const dashTree = dashPanel.type({
       stats: { totalCalls: 0, effectivenessScore: 0, calls: {}, check: {}, add: {}, value: {}, feedback: {}, recall: {} },
       entries: [],
