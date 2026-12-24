@@ -290,6 +290,47 @@ async function main() {
     check('css defines regression alert card', css.includes('.ml-reg-debt'))
   }
 
+  console.log('dashboard renders AutopsyCard for cold-start git risk preview:')
+  const dashPanel = findByName(registered[0].Component({ sessionId: 's1' }), 'DashboardPanel')
+  check('DashboardPanel is discoverable on default dashboard tab', dashPanel !== null)
+  if (dashPanel !== null) {
+    const dashTree = dashPanel.type({
+      stats: { totalCalls: 0, effectivenessScore: 0, calls: {}, check: {}, add: {}, value: {}, feedback: {}, recall: {} },
+      entries: [],
+      autopsy: {
+        ok: true,
+        isGitRepo: true,
+        days: 90,
+        commitsScanned: 42,
+        hotspots: [{ file: 'lib/foo.js', touches: 5, fixes: 3, reverts: 1, hasNearbyTest: false, lastSubject: 'fix: race' }],
+        reverts: [{ date: '2026-12-20', hash: 'abc1234', subject: 'revert: bad patch' }],
+        untestedHotspots: [{ file: 'lib/foo.js' }],
+      },
+    })
+    const autopsyNode = findByName(dashTree, 'AutopsyCard')
+    check('AutopsyCard is mounted inside DashboardPanel', autopsyNode !== null)
+    const autopsyTexts = autopsyNode ? collectText(autopsyNode.type(autopsyNode.props)) : []
+    check('AutopsyCard renders title and hotspot file', autopsyTexts.some((t) => t.includes('仓库翻车体检')) && autopsyTexts.includes('lib/foo.js'), JSON.stringify(autopsyTexts))
+    check('AutopsyCard marks untested hotspot with 缺测试', autopsyTexts.includes('缺测试'), JSON.stringify(autopsyTexts))
+
+    const outcomeTree = dashPanel.type({
+      stats: {
+        totalCalls: 5,
+        effectivenessScore: 85,
+        calls: { ledger_check: 2 },
+        map: { cacheHits: 3 },
+        check: { riskyBlocked: 1 },
+        add: { recorded: 1 },
+        value: { rollbacksPrevented: 1, duplicateWorkSaved: 1, shelvedRespected: 0, tokensEstimatedSaved: 2500, hoursEstimatedSaved: 0.5 },
+        feedback: { resolvedAfterHint: 1 },
+        recall: {},
+      },
+      entries: [],
+    })
+    const outcomeTexts = collectText(outcomeTree).join(' | ')
+    check('DashboardPanel highlights time/turns saved outcome strip', outcomeTexts.includes('省时与提准收益') && outcomeTexts.includes('少走弯路') && outcomeTexts.includes('30 分钟'), outcomeTexts)
+  }
+
   console.log('')
   if (failures === 0) {
     console.log('ALL CLIENT VIEW CHECKS PASSED')

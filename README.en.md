@@ -6,8 +6,14 @@
 
 **[中文](README.md)** | **[English](README.en.md)** | **[GitHub](https://github.com/Ginorva/memledger)** | **[Gitee Mirror](https://gitee.com/ginorva/mem-ledger)** | **[npm](https://www.npmjs.com/package/dsh-memledger)**
 
-> **A spatial map for code, a temporal ledger for decisions.**  
-> Zero-dependency engineering memory & regression guard for AI coding (Node.js `>= 20`). All state is stored as plain Markdown / JSON inside your repository's `docs/` folder (or an isolated external vault) and shared seamlessly across **Claude Code, Codex, DSH, WorkBuddy, Cursor, Windsurf, Cline, OpenCode, and Gemini CLI**.
+> **Get faster, more accurate answers on every coding prompt — without reverting past fixes.**  
+> A spatial map for code, a temporal ledger for decisions. Zero-dependency engineering memory & **regression safety belt** for AI coding (Node.js `>= 20`). Designed to **complement** general-purpose memory plugins (like Mnemon, Auto-Memory, or Prime Memory) rather than replace them — all state stays as plain Markdown / JSON inside your repository's `docs/` folder (or an isolated external vault) and shares seamlessly across **Claude Code, Codex, DSH, WorkBuddy, Cursor, Windsurf, Cline, OpenCode, and Gemini CLI**.
+
+| Your Existing Memory Plugin | **What MemLedger Adds** |
+|---|---|
+| Remembers user preferences & past conversations | Remembers **why a `file::symbol` changed & which ideas were rejected** |
+| Semantic note recall across sessions | Pre-edit regression checks + post-edit executable contract suites |
+| Relies on LLM summaries that drift from code | Symbol-anchor freshness, failure-to-recall & auditable incident receipts |
 
 ---
 

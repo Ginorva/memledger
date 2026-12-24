@@ -6,8 +6,14 @@
 
 **[中文](README.md)** | **[English](README.en.md)** | **[GitHub](https://github.com/Ginorva/memledger)** | **[Gitee](https://gitee.com/ginorva/mem-ledger)** | **[npm](https://www.npmjs.com/package/dsh-memledger)**
 
-> **空间有地图，时间有台账。**  
-> 面向 AI 编程的零依赖工程记忆与防倒车工具（Node.js `>= 20`）。所有数据以纯文本 Markdown / JSON 保存在项目 `docs/` 目录（或仓外私密 Vault 目录）中，可在 **Claude Code、Codex、DSH、WorkBuddy、Cursor、Windsurf、Cline、OpenCode、Gemini CLI** 之间共享同一份代码骨架与决策台账。
+> **问同一个问题，花更少时间、一次拿到更准确答案。**  
+> 空间有地图，时间有台账——面向 AI 编程的零依赖工程记忆与**防倒车安全带**（Node.js `>= 20`）。不抢现有通用记忆插件的位置，可与 **Mnemon / Auto-Memory / Prime Memory** 等直接叠加共存；所有数据以纯文本 Markdown / JSON 保存在项目 `docs/` 目录（或仓外私密 Vault 目录）中，并在 **Claude Code、Codex、DSH、WorkBuddy、Cursor、Windsurf、Cline、OpenCode、Gemini CLI** 之间共享同一份代码骨架与决策台账。
+
+| 你已有的 Memory 插件 | **MemLedger 补上的工程护栏** |
+|---|---|
+| 记住你是谁、对话偏好、历史聊过什么 | 记住**某一行/某符号为什么这样改、哪个方案曾被否决** |
+| 跨会话语义召回笔记与上下文 | 改代码前 `file::symbol` 防倒车体检，改完后自动跑可验证契约 |
+| 依赖模型总结，旧结论容易跟新代码打架 | 符号锚点漂移检测 + 报错命中历史信号秒召回 + 真实拦截账单 |
 
 ---
 

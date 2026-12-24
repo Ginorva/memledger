@@ -7,6 +7,7 @@ import { LedgerManager } from '../lib/ledger-manager.js'
 import { chainPathOf, computeChainHead, readChainRecords, verifyChain } from '../lib/ledger-chain.js'
 import { canonicalEntryHash, setEntryApproval } from '../lib/approval.js'
 import { buildRecallExportEntries } from '../lib/recall-export.js'
+import { writeMachineVerified } from '../lib/machine-verify.js'
 
 const ROOT = join(fileURLToPath(new URL('..', import.meta.url)))
 const LAB = join(ROOT, '.tmp-ledger-chain')
@@ -142,6 +143,20 @@ async function main() {
     // 8. Truncated/deleted entry detected by verifyChain
     const deletedRes = verifyChain(entriesContract.slice(1), freshChain)
     check('8. deleting an entry from ledger is caught by verifyChain', deletedRes.ok === false)
+
+    // 9. Machine-verified entry tampered after verification is caught by replay even if chain is re-sealed
+    const e2 = entriesContract[1]
+    writeMachineVerified(LAB, e2, { verifiedBy: 'suite', evidence: 'smoke pass' })
+    const tamperedE2Md = readFileSync(ledgerPath, 'utf-8').replace('建立第二条链记录并与条目一共享关键词组', '机器验签后被暗改')
+    writeFileSync(ledgerPath, tamperedE2Md, 'utf-8')
+    const reSealedChain = computeChainHead(new LedgerManager(LAB).readPrimaryEntries()).rows
+    writeFileSync(chainPathOf(LAB), reSealedChain.map((r) => JSON.stringify(r)).join('\n') + '\n', 'utf-8')
+    const replayMvTamper = await verifyTool.execute({ root: LAB, action: 'replay' })
+    check(
+      '9. machine-verified entry tampered after signing is caught by replayIssues',
+      replayMvTamper.ok === false && replayMvTamper.replayIssues.some((i) => i.includes(e2.id) && i.includes('机器验签')),
+      JSON.stringify(replayMvTamper),
+    )
 
     console.log(failures === 0 ? '\nALL LEDGER CHAIN CHECKS PASSED' : `\n${failures} CHECK(S) FAILED`)
   } finally {

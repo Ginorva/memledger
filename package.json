@@ -1,7 +1,7 @@
 {
   "name": "dsh-memledger",
-  "version": "0.6.2",
-  "description": "Verifiable attribution, spatial repo map, and temporal change ledger for Claude Code, Codex, DSH, WorkBuddy, Cursor, OpenCode, and Gemini CLI — symbol-level anchor freshness, evidence gate, failure-to-recall, and executable contract suites.",
+  "version": "0.6.3",
+  "description": "Get faster, more accurate AI coding answers with fewer regressions — works alongside any memory plugin via AST repo maps, symbol-level decision ledgers, git autopsy, failure-to-recall, and executable contract suites across DSH, Claude Code, Codex, Cursor, Windsurf, Cline, OpenCode, Gemini CLI, and WorkBuddy.",
   "type": "module",
   "main": "lib/index.js",
   "bin": {
@@ -60,11 +60,14 @@
     "opencode",
     "gemini-cli",
     "workbuddy",
-    "cross-platform"
+    "cross-platform",
+    "regression-guard",
+    "git-autopsy",
+    "ai-coding"
   ],
   "engines": {
     "node": ">=20",
-    "dsh": "^0.2.2-rc.5 || ^0.2.3-alpha.2 || >=0.3.0-alpha.1 <0.4.0-0"
+    "dsh": "^0.2.2-rc.5 || ^0.2.3-alpha.2 || >=0.3.0-alpha.1 <0.4.0-0 || >=0.4.0-alpha.1 <0.5.0-0"
   },
   "scripts": {
     "build:claude-bundle": "node scripts/build-claude-bundle.mjs",

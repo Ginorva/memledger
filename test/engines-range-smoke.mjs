@@ -10,15 +10,15 @@
 //
 // So the contract this file freezes is narrow and deliberate:
 //   * every 0.2.x and 0.3.0 preview/release build we target is accepted, and
-//   * nothing >= 0.4.0 or below 0.2.2-rc.5 is claimed.
+//   * 0.4.x alpha/release builds are supported, while >= 0.5.0 or below 0.2.2-rc.5 is not claimed.
 //
 // The matcher below is a hand-rolled subset of node-semver (`^` and `>=`/`<`
 // comparators joined by `||`) so the test needs no dependency. It reproduces
 // the rule that caused the break: a prerelease version only satisfies a branch
 // when a comparator in that branch with the same [major, minor, patch] tuple
 // also carries a prerelease — which is why `^0.2.2-rc.5` alone would have
-// rejected 0.2.3-alpha.2, and why 0.3.0-rc.1 requires an explicit 0.3.0
-// prerelease branch (`>=0.3.0-alpha.1 <0.4.0-0`).
+// rejected 0.2.3-alpha.2, and why 0.3.0-rc.1 / 0.4.0-alpha.1 require explicit
+// prerelease branches (`>=0.3.0-alpha.1 <0.4.0-0 || >=0.4.0-alpha.1 <0.5.0-0`).
 
 import { readFileSync } from 'node:fs'
 import { dirname, join } from 'node:path'
@@ -146,10 +146,13 @@ check('0.3.0-rc.2 (DSH 0.3.0 rc.2)', satisfies('0.3.0-rc.2', declared))
 check('0.3.0-rc.3 (DSH 0.3.0 rc.3)', satisfies('0.3.0-rc.3', declared))
 check('0.3.0-rc.4 (DSH 0.3.0 rc.4)', satisfies('0.3.0-rc.4', declared))
 check('0.3.0 stable', satisfies('0.3.0', declared))
+check('0.4.0-alpha.1 (DSH 0.4.0 alpha)', satisfies('0.4.0-alpha.1', declared))
+check('0.4.0-rc.1 (DSH 0.4.0 rc.1)', satisfies('0.4.0-rc.1', declared))
+check('0.4.0 stable', satisfies('0.4.0', declared))
 
-console.log('nothing >= 0.4.0 or unanchored prerelease is claimed:')
-check('0.4.0-rc.1 is refused', satisfies('0.4.0-rc.1', declared) === false)
-check('0.4.0 is refused', satisfies('0.4.0', declared) === false)
+console.log('nothing >= 0.5.0 or unanchored prerelease is claimed:')
+check('0.5.0-rc.1 is refused', satisfies('0.5.0-rc.1', declared) === false)
+check('0.5.0 is refused', satisfies('0.5.0', declared) === false)
 check('0.2.4-alpha.1 is not silently claimed', satisfies('0.2.4-alpha.1', declared) === false)
 check('0.1.9 is refused', satisfies('0.1.9', declared) === false)
 check('an older build than the supported floor is refused', satisfies('0.2.2-rc.1', declared) === false)
