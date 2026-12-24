@@ -88,9 +88,13 @@ async function main() {
     const readmeZh = readFileSync(join(ROOT, 'README.md'), 'utf-8')
     const readmeEn = readFileSync(join(ROOT, 'README.en.md'), 'utf-8')
     check(
-      '6. README badges include awesome-dsh-plugin & dshfind (Ginorva/memledger) without 404 dsh.so',
+      '6. README badges include awesome-dsh-plugin & dshfind (Ginorva/memledger) without 404 dsh.so/broken awesome badge',
       readmeZh.includes('awesome-dsh-plugin.com/p/Ginorva/memledger/') &&
         readmeZh.includes('dshfind.com/api/badge/Ginorva/memledger') &&
+        readmeZh.includes('img.shields.io/badge/Awesome%20DSH%20Plugin-listed-6d8cff') &&
+        readmeEn.includes('img.shields.io/badge/Awesome%20DSH%20Plugin-listed-6d8cff') &&
+        !readmeZh.includes('awesome-dsh-plugin.com/api/badge/') &&
+        !readmeEn.includes('awesome-dsh-plugin.com/api/badge/') &&
         !readmeZh.includes('dsh.so/artifact/') &&
         readmeEn.includes('Ginorva/memledger'),
     )

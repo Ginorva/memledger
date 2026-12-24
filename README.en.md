@@ -1,7 +1,7 @@
 # MemLedger (`dsh-memledger`)
 
 [![npm version](https://img.shields.io/npm/v/dsh-memledger)](https://www.npmjs.com/package/dsh-memledger)
-[![Awesome DSH Plugin](https://awesome-dsh-plugin.com/api/badge/Ginorva/memledger)](https://awesome-dsh-plugin.com/p/Ginorva/memledger/)
+[![Awesome DSH Plugin listed](https://img.shields.io/badge/Awesome%20DSH%20Plugin-listed-6d8cff)](https://awesome-dsh-plugin.com/p/Ginorva/memledger/)
 [![dshfind](https://dshfind.com/api/badge/Ginorva/memledger)](https://dshfind.com/api/card/Ginorva/memledger?lang=en)
 
 **[中文](README.md)** | **[English](README.en.md)** | **[GitHub](https://github.com/Ginorva/memledger)** | **[Gitee Mirror](https://gitee.com/ginorva/mem-ledger)** | **[npm](https://www.npmjs.com/package/dsh-memledger)**
