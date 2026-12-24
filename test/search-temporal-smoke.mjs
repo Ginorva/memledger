@@ -4,13 +4,13 @@
 
 import assert from 'node:assert/strict'
 import { execFileSync } from 'node:child_process'
-import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs'
+import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { LedgerManager } from '../lib/ledger-manager.js'
 import { searchTool } from '../lib/tools/search.js'
 import { supersedesMap } from '../lib/supersede.js'
-import { currentGitMeta } from '../lib/scanner-git.js'
+import { currentGitMeta, isSafeGitRevision, scanGitHistory } from '../lib/scanner-git.js'
 import { statsRegistry } from '../lib/stats.js'
 
 let passed = 0
@@ -141,6 +141,36 @@ try {
       assert.equal(meta.branch, 'feat/demo')
     } finally {
       rmSync(gitDir, { recursive: true, force: true })
+    }
+  })
+
+  check('isSafeGitRevision accepts SHAs/refs and rejects option-like or path-injection revisions', () => {
+    assert.equal(isSafeGitRevision('ea8b605'), true)
+    assert.equal(isSafeGitRevision('HEAD~1'), true)
+    assert.equal(isSafeGitRevision('feat/demo'), true)
+    assert.equal(isSafeGitRevision('--output=C:/pwn'), false)
+    assert.equal(isSafeGitRevision('-n1'), false)
+    assert.equal(isSafeGitRevision('HEAD:package.json'), false)
+    assert.equal(isSafeGitRevision('abc d'), false)
+    assert.equal(isSafeGitRevision(''), false)
+  })
+
+  check('scanGitHistory passes repoDir as argv (no shell) and still recovers fix commits', () => {
+    const special = mkdtempSync(join(tmpdir(), 'ml-git-special-&$(x)-'))
+    try {
+      execFileSync('git', ['-C', special, 'init', '-b', 'main'], { stdio: 'ignore' })
+      execFileSync('git', ['-C', special, 'config', 'user.email', 'test@example.com'], { stdio: 'ignore' })
+      execFileSync('git', ['-C', special, 'config', 'user.name', 'Test'], { stdio: 'ignore' })
+      writeFileSync(join(special, 'a.txt'), 'hi\n', 'utf-8')
+      execFileSync('git', ['-C', special, 'add', 'a.txt'], { stdio: 'ignore' })
+      execFileSync('git', ['-C', special, 'commit', '-m', 'fix: special path guard'], { stdio: 'ignore' })
+      const rows = scanGitHistory(special, 10)
+      assert.equal(rows.length, 1)
+      assert.match(rows[0].subject, /special path guard/)
+      const src = readFileSync(new URL('../lib/scanner-git.js', import.meta.url), 'utf8')
+      assert.equal(/\bexecSync\b/.test(src), false, 'scanner-git must not use execSync')
+    } finally {
+      rmSync(special, { recursive: true, force: true })
     }
   })
 

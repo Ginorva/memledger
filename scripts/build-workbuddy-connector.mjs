@@ -149,7 +149,7 @@ export function buildWorkBuddyConnector(outDir, options = {}) {
   }
   const minimalPkg = {
     name: pkg.name || 'dsh-memledger',
-    version: pkg.version || '0.6.3',
+    version: pkg.version || '0.6.4',
     type: 'module',
     license: pkg.license || 'MIT',
     engines: pkg.engines || { node: '>=20' },
@@ -316,7 +316,7 @@ if (process.argv[1] && resolve(fileURLToPath(import.meta.url)) === resolve(proce
   const res = skillOnly ? buildWorkBuddySkill(outArg) : buildWorkBuddyConnector(outArg)
   if (withZip && res.ok) {
     const pkg = JSON.parse(readFileSync(join(DEFAULT_PKG_ROOT, 'package.json'), 'utf-8'))
-    const ver = pkg.version || '0.6.3'
+    const ver = pkg.version || '0.6.4'
     const zipPath = skillOnly
       ? join(DEFAULT_PKG_ROOT, 'dist', `memledger-skill-${ver}.zip`)
       : join(DEFAULT_PKG_ROOT, 'dist', `memledger-connector-${ver}.zip`)
