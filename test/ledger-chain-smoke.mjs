@@ -158,6 +158,38 @@ async function main() {
       JSON.stringify(replayMvTamper),
     )
 
+    // 10. Pre-chain legacy entries before chain genesis still verify the chained suffix
+    const legacyEntry = {
+      id: 'CL-20261028-01',
+      title: '链前历史条目',
+      date: '2026-10-28',
+      type: '决策',
+      status: '已落地',
+      repo: '本仓',
+      why: 'v0.4.0 之前已存在',
+      anchor: 'src/a.js::a',
+      keywords: ['legacy'],
+    }
+    const withLegacy = [legacyEntry, ...entriesContract]
+    const legacyChainRes = verifyChain(withLegacy, freshChain)
+    check(
+      '10. pre-chain legacy prefix aligns to chain genesis and verifies chained entries',
+      legacyChainRes.ok === true && legacyChainRes.legacyPrefixCount === 1 && legacyChainRes.chainedCount === 2,
+      JSON.stringify(legacyChainRes),
+    )
+
+    // 11. Prepending a newer/forged entry before chain genesis is still rejected
+    const forgedPrefix = [
+      { ...legacyEntry, id: 'CL-20261231-99', date: '2026-12-31' },
+      ...entriesContract,
+    ]
+    const forgedRes = verifyChain(forgedPrefix, freshChain)
+    check(
+      '11. prepending a newer/forged entry before chain genesis fails closed',
+      forgedRes.ok === false && forgedRes.brokenReason === 'entry-sequence-mismatch',
+      JSON.stringify(forgedRes),
+    )
+
     console.log(failures === 0 ? '\nALL LEDGER CHAIN CHECKS PASSED' : `\n${failures} CHECK(S) FAILED`)
   } finally {
     rmSync(LAB, { recursive: true, force: true })

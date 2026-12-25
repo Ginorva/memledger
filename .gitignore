@@ -7,6 +7,8 @@ docs/.memledger-hook-cache.json
 docs/.memledger.lock/
 docs/.memledger/
 docs/变更台账.chain.jsonl
+docs/*.bak
+docs/**/*.bak
 dist/
 # workspace-specific generated files (contain real project decisions & structure)
 docs/变更台账.md
