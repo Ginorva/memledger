@@ -1,6 +1,6 @@
 {
   "name": "dsh-memledger",
-  "version": "0.6.5",
+  "version": "0.6.6",
   "description": "Get faster, more accurate AI coding answers with fewer regressions — works alongside any memory plugin via AST repo maps, symbol-level decision ledgers, git autopsy, failure-to-recall, and executable contract suites across DSH, Claude Code, Codex, Cursor, Windsurf, Cline, OpenCode, Gemini CLI, and WorkBuddy.",
   "type": "module",
   "main": "lib/index.js",
